@@ -237,7 +237,7 @@ def markdown_report(finding, n, gaps, grouped_flags):
     """Generate structured Markdown audit brief suitable for docs and slides."""
     summary = coverage_summary(gaps)
     lines = [
-        "# Hackathon Representation Audit",
+        "# BlindSpot Representation Audit",
         "",
         f"> **Claim audited:** {finding or '(No claim provided)'}",
         "",
