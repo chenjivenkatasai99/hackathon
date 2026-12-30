@@ -1,0 +1,10 @@
+column,group,percent
+ward_type,Central,30
+ward_type,East,35
+ward_type,Outskirts,35
+age_group,18-35,38
+age_group,36-59,42
+age_group,60+,20
+housing_type,Apartment,35
+housing_type,Independent,43
+housing_type,Slum/Basti,22

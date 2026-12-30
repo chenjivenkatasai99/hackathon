@@ -1,0 +1,15 @@
+column,group,percent
+age_group,18-35,38
+age_group,36-59,42
+age_group,60+,20
+area,Urban,34
+area,Semi-Urban,22
+area,Rural,44
+smartphone,Yes,68
+smartphone,No,32
+income_level,Low,42
+income_level,Middle,40
+income_level,High,18
+language,Telugu,56
+language,Hindi,22
+language,English,22

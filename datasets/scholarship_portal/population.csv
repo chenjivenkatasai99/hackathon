@@ -1,0 +1,13 @@
+column,group,percent
+college_type,Private Engg,28
+college_type,Govt Degree,46
+college_type,Polytechnic/ITI,26
+area,Urban,40
+area,Rural,60
+device_access,Laptop/WiFi,25
+device_access,Smartphone Only,50
+device_access,Shared/No Device,25
+gender,Male,52
+gender,Female,48
+application_status,Yes,72
+application_status,No,28

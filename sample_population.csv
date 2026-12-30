@@ -1,0 +1,8 @@
+column,group,percent
+age_group,18-35,40
+age_group,36-59,40
+age_group,60+,20
+area,Urban,45
+area,Rural,55
+smartphone,Yes,65
+smartphone,No,35

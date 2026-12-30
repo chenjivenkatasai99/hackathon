@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BlindSpot — Presentation Slides</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 18% 12%, rgba(251,191,36,0.16), transparent 44%),
+              radial-gradient(circle at 84% 16%, rgba(139,92,246,0.20), transparent 46%),
+              linear-gradient(150deg, #06050D 0%, #100B1C 55%, #07070B 100%);
+  color: #F8FAFC;
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  display: flex; flex-direction: column; align-items: center; padding: 20px 18px 40px;
+}
+.topbar {
+  width: 100%; max-width: 1120px; display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.brand { font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 800; color: #FEF08A; }
+.nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button {
+  border: 1px solid rgba(251,191,36,0.34); background: rgba(20,16,32,0.88); color: #F8FAFC;
+  font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+}
+button:hover { border-color: #FBBF24; color: #FEF08A; }
+.btn-gold { background: linear-gradient(135deg, #F59E0B, #EC4899 55%, #8B5CF6); border: none; color: #fff; }
+.deck { width: 100%; max-width: 1120px; }
+.slide {
+  display: none; min-height: 540px; padding: 34px 38px; border-radius: 20px;
+  background: rgba(18, 14, 28, 0.88); border: 1px solid rgba(251,191,36,0.32);
+  border-top: 4px solid #FBBF24; box-shadow: 0 22px 48px rgba(0,0,0,0.58);
+}
+.slide.active { display: block; }
+.deck.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.deck.grid .slide { display: block; min-height: 260px; padding: 20px; cursor: pointer; }
+.s-num { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FBBF24; margin-bottom: 14px; }
+.s-body { display: grid; gap: 14px; }
+.blk { background: rgba(255,255,255,0.03); border: 1px solid rgba(251,191,36,0.16); border-radius: 12px; padding: 14px 18px; }
+.blk-head { font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 700; color: #FEF08A; margin-bottom: 6px; }
+.blk-line { font-size: 14.5px; color: #E2E8F0; line-height: 1.55; margin-top: 4px; white-space: pre-line; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; background: rgba(10,9,18,0.7); border-radius: 10px; overflow: hidden; }
+th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid rgba(251,191,36,0.14); }
+th { color: #FEF08A; background: rgba(251,191,36,0.10); font-size: 12px; text-transform: uppercase; }
+@media print {
+  body { background: #0A0912; }
+  .topbar { display: none; }
+  .slide { display: block !important; page-break-after: always; margin-bottom: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">BlindSpot — Pitch Deck (8 Slides)</div>
+  <div class="nav">
+    <button id="prevBtn" type="button">← Prev</button>
+    <span id="counter" style="font-size:13px;color:#CBD5E1;font-weight:600;">1 / 8</span>
+    <button id="nextBtn" type="button">Next →</button>
+    <button id="gridBtn" type="button">Grid View</button>
+    <button class="btn-gold" onclick="window.print()" type="button">Save / Print PDF</button>
+    <a href="index.html" style="text-decoration:none;"><button type="button">Open App</button></a>
+  </div>
+</div>
+<div class="deck" id="deck"><section class='slide' data-idx='1'><div class='s-num'>SLIDE 01 / 08</div><div class='s-body'><div class='blk'><div class='blk-head'>DATA EQUITY &amp; BIAS AUDIT</div></div><div class='blk'><div class='blk-head'>BlindSpot</div><div class='blk-line'>Who Is Missing From Your Data?</div><div class='blk-line'>Detecting hidden representation gaps, biased sampling notes, and overlooked communities before decisions are made.</div></div><div class='blk'><div class='blk-head'>Member A — App Demo</div><div class='blk-line'>• App Demo &amp; Live Walkthrough</div><div class='blk-line'>• Interactive 3D &amp; Web UI</div></div><div class='blk'><div class='blk-head'>Member B — Data &amp; Logic</div><div class='blk-line'>• Population Gap Detection</div><div class='blk-line'>• Sampling Notes Rule Engine</div></div><div class='blk'><div class='blk-head'>Member C — Pitch &amp; Q&amp;A</div><div class='blk-line'>• Problem Framing &amp; Impact</div><div class='blk-line'>• Judges&#x27; Q&amp;A &amp; Action Plan</div></div></div></section><section class='slide' data-idx='2'><div class='s-num'>SLIDE 02 / 08</div><div class='s-body'><div class='blk'><div class='blk-head'>01 · THE PROBLEM</div><div class='blk-line'>Why Convincing Data Still Hurts Communities</div></div><div class='blk'><div class='blk-head'>Core Problem Statement</div><div class='blk-line'>“Analysts may treat a dataset as representative of an entire community when sampling notes exclude certain groups. Decisions based on those findings can overlook the needs of people absent from the data.”</div></div><div class='blk'><div class='blk-head'>1. Silent Exclusions</div><div class='blk-line'>• Surveys run via mobile apps, English forms, or online portals.</div><div class='blk-line'>• Methodology notes mention exclusions—but get ignored in final slides.</div></div><div class='blk'><div class='blk-head'>2. False Generalization</div><div class='blk-line'>• Headline stats like “70% support” look decisive and scientific.</div><div class='blk-line'>• Decision-makers assume the sample reflects everyone in the region.</div></div><div class='blk'><div class='blk-head'>3. Real-World Harm</div><div class='blk-line'>• Offline, rural, elderly, and non-English speakers are absent.</div><div class='blk-line'>• Policies remove manual/local options—excluding them completely.</div></div></div></section><section class='slide' data-idx='3'><div class='s-num'>SLIDE 03 / 08</div><div class='s-body'><div class='blk'><div class='blk-head'>02 · THE BLINDSPOT REVEAL</div><div class='blk-line'>Case Study: “70% Support an App-Based Service”</div></div><div class='blk'><div class='blk-head'>Sample (100 Responses) vs. True Population Share</div></div><table><tr><th>Dimension / Group</th><th>Target %</th><th>Sample %</th><th>Status</th></tr><tr><td>Smartphone: No</td><td>35%</td><td>0.0%</td><td>MISSING (0%)</td></tr><tr><td>Area: Rural</td><td>55%</td><td>13.0%</td><td>Underrepresented</td></tr><tr><td>Age Group: 60+</td><td>20%</td><td>4.0%</td><td>Underrepresented</td></tr><tr><td>Area: Urban</td><td>45%</td><td>87.0%</td><td>Over-indexed (OK)</td></tr><tr><td>Age Group: 18–35</td><td>40%</td><td>44.0%</td><td>OK</td></tr><tr><td>Age Group: 36–59</td><td>40%</td><td>52.0%</td><td>OK</td></tr></table><div class='blk'><div class='blk-head'>5 Sampling Note Warnings</div><div class='blk-line'>• “Collected online through mobile app”</div><div class='blk-line'>• “Questions were in English only”</div><div class='blk-line'>• “Without registered account not included”</div></div><div class='blk'><div class='blk-head'>Actionable Fix (+Responses)</div><div class='blk-line'>• Smartphone = No: +54 targeted responses</div><div class='blk-line'>• Area = Rural: +94 targeted responses</div><div class='blk-line'>• Age 60+: +20 face-to-face interviews</div></div></div></section><section class='slide' data-idx='4'><div class='s-num'>SLIDE 04 / 08</div><div class='s-body'><div class='blk'><div class='blk-head'>03 · THE SOLUTION</div><div class='blk-line'>How BlindSpot Prevents Biased Decisions</div></div><div class='blk'><div class='blk-head'>1. Representation Gap Detector</div><div class='blk-line'>• Compares survey CSV against population benchmark CSV.</div><div class='blk-line'>• Flags Missing (0%) &amp; Underrepresented (&lt;50% of target) groups.</div><div class='blk-line'>• Works even with 1 CSV via auto-generated equal benchmark.</div></div><div class='blk'><div class='blk-head'>2. Sampling Notes Scanner</div><div class='blk-line'>• Scans methodology notes for exclusion clues (online, app, English, only, excluded).</div><div class='blk-line'>• Highlights exact trigger words inline and groups by severity.</div></div><div class='blk'><div class='blk-head'>3. Prioritized Outreach Roadmap</div><div class='blk-line'>• Recommends channel-specific fixes (offline paper/IVR, village volunteers, home visits).</div><div class='blk-line'>• Calculates exact +N targeted responses needed to reach parity.</div></div><div class='blk'><div class='blk-head'>4. Caveated Decision Exports</div><div class='blk-line'>• Displays a clear Executive Verdict (“Hold before generalizing”).</div><div class='blk-line'>• Exports audit-ready .txt, .md, and .csv briefs for stakeholders.</div></div></div></section><section class='slide' data-idx='5'><div class='s-num'>SLIDE 05 / 08</div><div class='s-body'><div class='blk'><div class='blk-head'>04 · PRODUCT EXPERIENCE</div><div class='blk-line'>Built for Clarity, Speed &amp; Real-World Adoption</div></div><div class='blk'><div class='blk-head'>Interactive 3D Pillars</div><div class='blk-line'>Drag-to-rotate 3D canvas comparing translucent Target % pillars against Sample % pillars, with pulsing red radar rings on 0% blind spots.</div></div><div class='blk'><div class='blk-head'>5 Indian Languages Live</div><div class='blk-line'>Instant 1-click UI switching across English, తెలుగు (Telugu), हिन्दी (Hindi), தமிழ் (Tamil), and ಕನ್ನಡ (Kannada).</div></div><div class='blk'><div class='blk-head'>Dual Deployment Modes</div><div class='blk-line'>Runs both as a Python Streamlit studio (app.py) and as a zero-install standalone webpage (index.html) that works offline.</div></div><div class='blk'><div class='blk-head'>Smart CSV Ingestion</div><div class='blk-line'>Handles UTF-8/CP1252/BOM encodings, comma or semicolon delimiters, column aliases, and accidental file swaps.</div></div><div class='blk'><div class='blk-head'>2-Second Executive KPIs</div><div class='blk-line'>Coverage Score, Responses Audited, Group Gaps Found, and Notes Warnings—clear enough for non-technical leaders.</div></div><div class='blk'><div class='blk-head'>100% Local &amp; Private</div><div class='blk-line'>All computations happen locally in Python or browser memory—no citizen survey data leaves the device.</div></div></div></section><section class='slide' data-idx='6'><div class='s-num'>SLIDE 06 / 08</div><div class='s-body'><div class='blk'><div class='blk-head'>05 · REAL-LIFE VALIDATION</div><div class='blk-line'>Tested Across 3 Realistic Civic &amp; Public-Sector Datasets</div></div><div class='blk'><div class='blk-head'>🏥 Digital Health Survey</div><div class='blk-line'>250 Responses · Moderate Risk</div><div class='blk-line'>• Claim: 75% prefer app consultations.</div><div class='blk-line'>• Coverage Score: 57% (6 gaps found).</div><div class='blk-line'>• Blind Spots: Telugu speakers (16.4% vs 56%), Rural (5.2% vs 44%), No smartphone (2.8% vs 32%), 60+ (6% vs 20%).</div></div><div class='blk'><div class='blk-head'>🎓 Scholarship Portal</div><div class='blk-line'>220 Responses · Critical Risk</div><div class='blk-line'>• Claim: 77% find the portal easy to use.</div><div class='blk-line'>• Coverage Score: 83% (2 Missing groups).</div><div class='blk-line'>• Survivorship Bias: Dropout applicants = 0% (target 28%), Shared/No Device = 0% (target 25%).</div></div><div class='blk'><div class='blk-head'>💧 Municipal Water Survey</div><div class='blk-line'>200 Responses · Low Risk</div><div class='blk-line'>• Claim: 60% satisfied with water pressure.</div><div class='blk-line'>• Coverage Score: 100% (0 gaps, 0 warnings).</div><div class='blk-line'>• Proves Zero False Positives: Door-to-door multilingual paper survey passes cleanly.</div></div></div></section><section class='slide' data-idx='7'><div class='s-num'>SLIDE 07 / 08</div><div class='s-body'><div class='blk'><div class='blk-head'>06 · ARCHITECTURE</div><div class='blk-line'>Clean, Modular &amp; Zero-External-API Stack</div></div><div class='blk'><div class='blk-head'>Project Modules</div><div class='blk-line'>• core.py — Gap engine (find_gaps), note scanner (scan_notes_grouped), outreach planner, &amp; report generators.</div><div class='blk-line'>• charts3d.py — Self-contained HTML5 Canvas 3D projection engine (zero CDN).</div><div class='blk-line'>• i18n.py — 128+ localized UI keys across 5 languages.</div><div class='blk-line'>• app.py — Streamlit executive dashboard &amp; smart CSV uploader.</div><div class='blk-line'>• index.html — Standalone single-file web version.</div></div><div class='blk'><div class='blk-head'>Tech Stack &amp; Reliability</div><div class='blk-line'>• Python 3.15 + Streamlit + Pandas + Altair</div><div class='blk-line'>• HTML5 Canvas 3D + CSS3 Perspective &amp; Animations</div><div class='blk-line'>• No paid APIs, no cloud lock-in, works completely offline</div><div class='blk-line'>• Automated verification via Streamlit AppTest across all 5 languages &amp; 4 scenarios (0 exceptions)</div></div></div></section><section class='slide' data-idx='8'><div class='s-num'>SLIDE 08 / 08</div><div class='s-body'><div class='blk'><div class='blk-head'>07 · NEXT &amp; Q&amp;A</div><div class='blk-line'>Future Roadmap &amp; Key Questions</div></div><div class='blk'><div class='blk-head'>What’s Next</div><div class='blk-line'>• LLM-Powered Notes Analysis: Catch subtle methodological bias beyond keyword rules.</div><div class='blk-line'>• Live Census / Open-Data API: Auto-fetch district-level population benchmarks.</div><div class='blk-line'>• Localized Report Exports: Generate .txt / .pdf briefs in Telugu, Hindi, Tamil, and Kannada.</div><div class='blk-line'>• Weighting Simulation: Preview how post-stratification affects headline survey claims.</div></div><div class='blk'><div class='blk-head'>Judges&#x27; Q&amp;A</div><div class='blk-line'>Q: How are gaps detected?
+A: &lt;50% of target share = Underrepresented; 0% = Missing. Notes are scanned for exclusion clues.</div><div class='blk-line'>Q: What are current limitations?
+A: Rule-based notes scanning can miss subtle exclusions; groups absent from the benchmark CSV aren’t checked.</div><div class='blk-line'>Q: Is the sample data real?
+A: Synthetic datasets modeled on real civic survey failure patterns.</div></div></div></section></div>
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const deck = document.getElementById('deck');
+let cur = 0;
+function show(i) {
+  cur = (i + slides.length) % slides.length;
+  slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+  document.getElementById('counter').textContent = `${cur + 1} / ${slides.length}`;
+}
+document.getElementById('prevBtn').onclick = () => show(cur - 1);
+document.getElementById('nextBtn').onclick = () => show(cur + 1);
+document.getElementById('gridBtn').onclick = () => deck.classList.toggle('grid');
+slides.forEach((s, idx) => s.addEventListener('click', () => { if (deck.classList.contains('grid')) { deck.classList.remove('grid'); show(idx); } }));
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') show(cur + 1);
+  if (e.key === 'ArrowLeft') show(cur - 1);
+});
+show(0);
+</script>
+</body>
+</html>

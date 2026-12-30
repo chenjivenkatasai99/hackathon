@@ -1,0 +1,221 @@
+college_type,area,device_access,gender,application_status,portal_easy
+Govt Degree,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Female,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,No
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Rural,Smartphone Only,Female,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,No
+Govt Degree,Urban,Smartphone Only,Female,Yes,Yes
+Polytechnic/ITI,Urban,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Rural,Laptop/WiFi,Male,Yes,No
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Smartphone Only,Male,Yes,No
+Polytechnic/ITI,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Urban,Smartphone Only,Female,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Female,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,No
+Private Engg,Rural,Smartphone Only,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Rural,Smartphone Only,Female,Yes,No
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Female,Yes,Yes
+Polytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Rural,Smartphone Only,Female,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Female,Yes,Yes
+Polytechnic/ITI,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Rural,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Rural,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Rural,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,No
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Female,Yes,No
+Govt Degree,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Urban,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Rural,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Male,Yes,No
+Govt Degree,Urban,Laptop/WiFi,Female,Yes,Yes
+Polytechnic/ITI,Rural,Smartphone Only,Female,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Male,Yes,No
+Private Engg,Rural,Smartphone Only,Male,Yes,Yes
+Polytechnic/ITI,Urban,Smartphone Only,Female,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Female,Yes,No
+Private Engg,Rural,Laptop/WiFi,Female,Yes,No
+Private Engg,Urban,Smartphone Only,Female,Yes,No
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,No
+Private Engg,Rural,Laptop/WiFi,Male,Yes,No
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Rural,Laptop/WiFi,Female,Yes,No
+Govt Degree,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Rural,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Smartphone Only,Female,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Rural,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Rural,Smartphone Only,Male,Yes,No
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Rural,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Rural,Smartphone Only,Female,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Female,Yes,No
+Private Engg,Rural,Smartphone Only,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,Yes
+Private Engg,Rural,Smartphone Only,Male,Yes,No
+Private Engg,Rural,Smartphone Only,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Urban,Smartphone Only,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Rural,Smartphone Only,Male,Yes,Yes
+Private Engg,Rural,Smartphone Only,Female,Yes,No
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Female,Yes,Yes
+Polytechnic/ITI,Urban,Smartphone Only,Male,Yes,Yes
+Private Engg,Urban,Smartphone Only,Female,Yes,No
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Rural,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,No
+Private Engg,Rural,Smartphone Only,Male,Yes,No
+Private Engg,Urban,Laptop/WiFi,Male,Yes,No
+Govt Degree,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,No
+Private Engg,Rural,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,No
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Female,Yes,Yes
+Govt Degree,Rural,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,No
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Urban,Smartphone Only,Male,Yes,No
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Urban,Smartphone Only,Female,Yes,No
+Polytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Smartphone Only,Male,Yes,No
+Govt Degree,Urban,Smartphone Only,Female,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Smartphone Only,Male,Yes,No
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,No
+Polytechnic/ITI,Urban,Laptop/WiFi,Female,Yes,Yes
+Polytechnic/ITI,Urban,Smartphone Only,Female,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Female,Yes,Yes
+Polytechnic/ITI,Urban,Smartphone Only,Male,Yes,No
+Govt Degree,Urban,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Female,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Urban,Smartphone Only,Female,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,No
+Polytechnic/ITI,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Rural,Smartphone Only,Female,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Male,Yes,No
+Polytechnic/ITI,Urban,Smartphone Only,Male,Yes,Yes
+Private Engg,Urban,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Female,Yes,Yes
+Polytechnic/ITI,Urban,Smartphone Only,Male,Yes,Yes
+Govt Degree,Rural,Smartphone Only,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Female,Yes,No
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Rural,Laptop/WiFi,Female,Yes,Yes
+Polytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,No
+Govt Degree,Urban,Smartphone Only,Female,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Polytechnic/ITI,Urban,Smartphone Only,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,No
+Private Engg,Urban,Laptop/WiFi,Male,Yes,No
+Private Engg,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Female,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Rural,Smartphone Only,Female,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Female,Yes,No
+Private Engg,Urban,Smartphone Only,Male,Yes,No
+Private Engg,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Smartphone Only,Male,Yes,No
+Govt Degree,Rural,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Rural,Smartphone Only,Male,Yes,No
+Govt Degree,Urban,Smartphone Only,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Rural,Smartphone Only,Female,Yes,Yes
+Polytechnic/ITI,Rural,Smartphone Only,Female,Yes,No
+Private Engg,Rural,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Urban,Smartphone Only,Male,Yes,No
+Private Engg,Urban,Smartphone Only,Female,Yes,No
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Female,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Male,Yes,No
+Private Engg,Rural,Laptop/WiFi,Female,Yes,Yes
+Polytechnic/ITI,Urban,Smartphone Only,Male,Yes,Yes
+Polytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Urban,Smartphone Only,Male,Yes,Yes
+Private Engg,Urban,Smartphone Only,Male,Yes,No
+Govt Degree,Rural,Laptop/WiFi,Male,Yes,Yes
+Private Engg,Rural,Laptop/WiFi,Male,Yes,No
+Private Engg,Rural,Smartphone Only,Male,Yes,No
+Private Engg,Urban,Laptop/WiFi,Female,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Male,Yes,Yes
+Govt Degree,Urban,Laptop/WiFi,Female,Yes,Yes

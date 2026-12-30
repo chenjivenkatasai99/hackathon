@@ -1,552 +1,888 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Resume Analyzer · OpenRouter</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a5bbf'/%3E%3Cpath d='M20 18h24v6H20zm0 11h24v5H20zm0 10h16v5H20z' fill='%23fff'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
-  <style>
-    /* reset & base */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BlindSpot — Representation Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #06050D;
+  --surface: rgba(18, 14, 28, 0.80);
+  --border: rgba(251, 191, 36, 0.26);
+  --ink: #F8FAFC;
+  --ink2: #E2E8F0;
+  --muted: #CBD5E1;
+  --gold: #FBBF24;
+  --gold-light: #FEF08A;
+  --critical: #FB7185;
+  --warn: #FBBF24;
+  --ok: #2DD4BF;
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  min-height: 100%;
+  background: linear-gradient(145deg, #06050D 0%, #100B1C 45%, #08090E 100%);
+  color: var(--ink);
+  font-family: 'DM Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  overflow-x: hidden;
+}
+.top-ribbon {
+  position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 9999;
+  background: linear-gradient(90deg, #FBBF24, #F43F5E, #A855F7, #2DD4BF, #FBBF24, #F43F5E);
+  background-size: 300% 100%;
+  animation: shimmerBar 7s linear infinite;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.6);
+}
+@keyframes shimmerBar { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
 
-    body {
-      background: #f2f6fc;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.8rem;
-      margin: 0;
-      line-height: 1.5;
-    }
+.bg-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.aurora { position: absolute; border-radius: 50%; filter: blur(78px); opacity: 0.38; animation: auroraDrift 18s ease-in-out infinite alternate; }
+.a-gold { width: 46vw; height: 46vw; top: -12%; left: -8%; background: radial-gradient(circle, #F59E0B, transparent 70%); animation-duration: 16s; }
+.a-violet { width: 48vw; height: 48vw; top: -6%; right: -12%; background: radial-gradient(circle, #7C3AED, transparent 70%); animation-duration: 21s; animation-delay: -5s; }
+.a-teal { width: 44vw; height: 44vw; bottom: -14%; left: 10%; background: radial-gradient(circle, #0D9488, transparent 70%); animation-duration: 19s; animation-delay: -9s; }
+.a-rose { width: 40vw; height: 40vw; bottom: -10%; right: 4%; background: radial-gradient(circle, #E11D48, transparent 70%); animation-duration: 23s; animation-delay: -3s; }
+@keyframes auroraDrift { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(4vw,3vh,0) scale(1.12); } 100% { transform: translate3d(-3vw,-2vh,0) scale(0.96); } }
 
-    /* main card – premium glassmorphism */
-    .analyzer-card {
-      max-width: 920px;
-      width: 100%;
-      background: #ffffff;
-      border-radius: 32px;
-      padding: 2.5rem 3rem;
-      box-shadow: 
-        0 30px 50px -20px rgba(0, 20, 40, 0.20),
-        0 12px 28px -8px rgba(0, 0, 0, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      transition: box-shadow 0.2s ease;
-    }
+.bubble { position: absolute; bottom: -140px; border-radius: 50%; border: 1px solid rgba(255,245,200,0.34); animation: swayRise ease-in-out infinite; }
+.b-gold { background: radial-gradient(circle at 30% 26%, rgba(255,250,210,0.72), rgba(251,191,36,0.34) 38%, rgba(217,119,6,0.12) 72%, transparent); box-shadow: 0 0 24px rgba(251,191,36,0.34); }
+.b-rose { background: radial-gradient(circle at 30% 26%, rgba(255,228,230,0.68), rgba(244,63,94,0.30) 40%, rgba(168,85,247,0.12) 72%, transparent); box-shadow: 0 0 24px rgba(244,63,94,0.30); }
+.b-cyan { background: radial-gradient(circle at 30% 26%, rgba(204,251,241,0.70), rgba(45,212,191,0.28) 40%, rgba(56,189,248,0.12) 72%, transparent); box-shadow: 0 0 24px rgba(45,212,191,0.30); }
+.b-violet { background: radial-gradient(circle at 30% 26%, rgba(237,233,254,0.68), rgba(139,92,246,0.30) 40%, rgba(251,191,36,0.10) 74%, transparent); box-shadow: 0 0 24px rgba(139,92,246,0.32); }
+@keyframes swayRise {
+  0% { transform: translate3d(0,0,0) scale(0.75); opacity: 0; }
+  12% { opacity: 0.78; }
+  35% { transform: translate3d(38px,-36vh,0) scale(1.06); }
+  68% { transform: translate3d(-34px,-78vh,0) scale(0.95); opacity: 0.62; }
+  100% { transform: translate3d(22px,-118vh,0) scale(1.18); opacity: 0; }
+}
+.spark { position: absolute; border-radius: 50%; background: #FEF08A; box-shadow: 0 0 10px #FBBF24, 0 0 20px rgba(251,191,36,0.65); animation: twinkle ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: 0.15; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.35); } }
 
-    @media (max-width: 680px) {
-      .analyzer-card {
-        padding: 1.8rem 1.4rem;
-        border-radius: 24px;
-      }
-    }
+.shell { position: relative; z-index: 2; display: flex; min-height: 100vh; }
+.sidebar {
+  width: 320px; flex-shrink: 0; padding: 22px 18px 28px;
+  background: linear-gradient(180deg, rgba(19, 14, 30, 0.94) 0%, rgba(10, 8, 18, 0.97) 100%);
+  border-right: 1px solid rgba(251, 191, 36, 0.24);
+  backdrop-filter: blur(14px);
+}
+.main { flex: 1; padding: 24px 28px 48px; max-width: 1240px; margin: 0 auto; width: 100%; }
+@media (max-width: 960px) { .shell { flex-direction: column; } .sidebar { width: 100%; border-right: none; border-bottom: 1px solid rgba(251,191,36,0.24); } }
 
-    /* header */
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.3rem;
-      flex-wrap: wrap;
-    }
+.sb-brand { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; margin: 12px 0 14px; border-bottom: 1px solid rgba(251,191,36,0.2); }
+.sb-title { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 700; color: var(--gold-light); }
+.sb-sub { font-size: 11px; color: var(--muted); }
+.sb-sec { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #FDE68A; margin: 15px 0 6px; }
+.lbl { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+select, textarea, input[type="text"], input[type="file"] {
+  width: 100%; background: rgba(12, 10, 20, 0.85); color: var(--ink);
+  border: 1px solid rgba(251, 191, 36, 0.28); border-radius: 10px;
+  padding: 8px 10px; font-family: inherit; font-size: 13px; outline: none;
+}
+select:focus, textarea:focus { border-color: #FBBF24; box-shadow: 0 0 0 2px rgba(251,191,36,0.2); }
+textarea { resize: vertical; line-height: 1.45; }
 
-    .card-header h1 {
-      font-weight: 600;
-      font-size: 1.9rem;
-      letter-spacing: -0.02em;
-      color: #0b1f3b;
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
+.seg { display: flex; gap: 4px; background: rgba(12,10,20,0.75); border: 1px solid rgba(251,191,36,0.24); border-radius: 10px; padding: 3px; }
+.seg button {
+  flex: 1; border: none; background: transparent; color: var(--muted); font-family: inherit;
+  font-size: 12px; font-weight: 600; padding: 7px 10px; border-radius: 7px; cursor: pointer; transition: 0.18s;
+}
+.seg button.active { background: linear-gradient(135deg, #F59E0B, #EC4899 55%, #8B5CF6); color: #fff; box-shadow: 0 2px 10px rgba(236,72,153,0.35); }
 
-    .card-header h1 small {
-      font-weight: 400;
-      font-size: 0.9rem;
-      color: #4c6b8a;
-      background: #eef3fb;
-      padding: 0.15rem 0.9rem;
-      border-radius: 30px;
-      letter-spacing: 0.3px;
-      margin-left: 0.4rem;
-    }
+.sb-note { font-size: 12px; color: var(--muted); background: rgba(245,197,66,0.07); border: 1px solid rgba(245,197,66,0.24); border-radius: 10px; padding: 10px 12px; line-height: 1.5; margin-top: 14px; }
+.up-status { font-size: 11.5px; color: #5EEAD4; margin: 5px 0 8px; }
+.chk-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink2); margin: 8px 0; cursor: pointer; }
+.chk-row input { width: auto; accent-color: #FBBF24; }
 
-    .badge-premium {
-      background: linear-gradient(145deg, #1a5bbf, #0f3f8a);
-      color: white;
-      font-weight: 500;
-      font-size: 0.7rem;
-      padding: 0.25rem 1rem;
-      border-radius: 40px;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      box-shadow: 0 2px 8px rgba(18, 67, 148, 0.25);
-      background: #154a9e;
-    }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.header-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.logo-box {
+  width: 46px; height: 46px; border-radius: 13px;
+  background: linear-gradient(135deg, #FBBF24 0%, #F43F5E 52%, #8B5CF6 100%);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.55) inset, 0 10px 26px -4px rgba(244,63,94,0.48);
+  transform: perspective(400px) rotateX(6deg) rotateY(-6deg);
+  transition: transform 0.28s cubic-bezier(0.22,1,0.36,1);
+}
+.logo-box:hover { transform: perspective(400px) rotateX(-5deg) rotateY(10deg) translateY(-3px) scale(1.06); }
+.title {
+  font-family: 'Outfit', sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #FEF08A, #F59E0B 28%, #FDA4AF 56%, #5EEAD4 82%, #FEF08A);
+  background-size: 260% 100%; animation: titleFlow 6s ease infinite;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+@keyframes titleFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.subtitle { font-size: 13.5px; color: var(--muted); }
 
-    .sub-headline {
-      color: #3b5779;
-      font-size: 0.95rem;
-      font-weight: 400;
-      margin-top: 0.25rem;
-      margin-bottom: 2rem;
-      border-left: 3px solid #1a5bbf;
-      padding-left: 1.1rem;
-      background: #f5f9ff;
-      border-radius: 0 6px 6px 0;
-      padding: 0.5rem 1.2rem;
-      background: #f8faff;
-      display: inline-block;
-    }
+.btn-primary {
+  border: none; border-radius: 10px; padding: 10px 18px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  background: linear-gradient(135deg, #F59E0B, #EC4899 52%, #8B5CF6); color: #fff;
+  box-shadow: 0 6px 22px -4px rgba(236,72,153,0.5); transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 26px -4px rgba(251,191,36,0.6); }
+.btn-sec {
+  border: 1px solid rgba(251,191,36,0.34); background: rgba(20,16,32,0.85); color: var(--ink);
+  border-radius: 10px; padding: 9px 14px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.btn-sec:hover { border-color: #FBBF24; color: var(--gold-light); }
 
-    /* form */
-    .form-group {
-      margin-bottom: 1.7rem;
-    }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+.pill-critical { background: rgba(244,63,94,0.24); color: #FFE4E6; border: 1px solid rgba(251,113,133,0.55); animation: pulseRisk 2.4s infinite; }
+.pill-warning  { background: rgba(245,158,11,0.22); color: #FEF3C7; border: 1px solid rgba(251,191,36,0.50); }
+.pill-ok       { background: rgba(20,184,166,0.20); color: #CCFBF1; border: 1px solid rgba(45,212,191,0.48); }
+.pill-neutral  { background: rgba(139,92,246,0.20); color: #DDD6FE; border: 1px solid rgba(139,92,246,0.4); }
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+@keyframes pulseRisk { 0%,100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.55); } 50% { box-shadow: 0 0 0 8px rgba(244,63,94,0); } }
 
-    .form-group label {
-      display: block;
-      font-weight: 500;
-      font-size: 0.85rem;
-      color: #1d3452;
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
-      margin-bottom: 0.35rem;
-    }
+.hero {
+  border-radius: 18px; padding: 20px 24px; margin-bottom: 18px;
+  border: 1px solid rgba(251,191,36,0.32); border-left-width: 5px; backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 rgba(255,238,173,0.24) inset, 0 12px 32px rgba(0,0,0,0.5);
+  transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+}
+.hero:hover { transform: perspective(1200px) translateY(-3px) rotateX(1deg); }
+.hero-critical { border-left-color: #FB7185; background: linear-gradient(110deg, rgba(190,18,60,0.42), rgba(46,16,101,0.38) 54%, rgba(16,13,24,0.88)); }
+.hero-warning  { border-left-color: #FBBF24; background: linear-gradient(110deg, rgba(180,83,9,0.42), rgba(46,16,101,0.34) 54%, rgba(16,13,24,0.88)); }
+.hero-ok       { border-left-color: #2DD4BF; background: linear-gradient(110deg, rgba(13,148,136,0.40), rgba(46,16,101,0.34) 54%, rgba(16,13,24,0.88)); }
+.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.hero-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #FDE68A; }
+.hero-quote { font-family: 'Outfit', sans-serif; font-size: 23px; font-weight: 600; color: #FFFBEB; line-height: 1.35; margin-bottom: 8px; }
+.hero-verdict { font-size: 14px; color: var(--ink2); line-height: 1.55; }
 
-    .form-group label .required {
-      color: #b22234;
-      font-weight: 600;
-      margin-left: 2px;
-    }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 20px; perspective: 1100px; }
+@media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.kpi {
+  position: relative; overflow: hidden; backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.14); border-bottom: 2px solid rgba(251,191,36,0.4);
+  border-radius: 16px; padding: 18px 18px 16px;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.18) inset, 0 10px 26px rgba(0,0,0,0.46);
+  transition: transform 0.28s cubic-bezier(0.22,1,0.36,1), box-shadow 0.28s;
+}
+.kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+.kpi:nth-child(1) { background: linear-gradient(150deg, rgba(13,148,136,0.34), rgba(15,13,24,0.88) 65%); }
+.kpi:nth-child(1)::before { background: linear-gradient(90deg, #10B981, #2DD4BF, #38BDF8); }
+.kpi:nth-child(2) { background: linear-gradient(150deg, rgba(109,40,217,0.36), rgba(15,13,24,0.88) 65%); }
+.kpi:nth-child(2)::before { background: linear-gradient(90deg, #8B5CF6, #38BDF8, #818CF8); }
+.kpi:nth-child(3) { background: linear-gradient(150deg, rgba(225,29,72,0.34), rgba(15,13,24,0.88) 65%); }
+.kpi:nth-child(3)::before { background: linear-gradient(90deg, #F43F5E, #FB923C, #FBBF24); }
+.kpi:nth-child(4) { background: linear-gradient(150deg, rgba(217,119,6,0.36), rgba(15,13,24,0.88) 65%); }
+.kpi:nth-child(4)::before { background: linear-gradient(90deg, #F59E0B, #FEF08A, #FB923C); }
+.kpi:hover { transform: translateY(-6px) rotateX(5deg) rotateY(-2deg) scale(1.015); box-shadow: 0 18px 36px rgba(0,0,0,0.6), 0 0 32px -8px rgba(251,191,36,0.42); }
+.kpi-lbl { font-size: 12px; font-weight: 600; color: var(--ink2); margin-bottom: 8px; }
+.kpi-val { font-family: 'Outfit', sans-serif; font-size: 32px; font-weight: 700; color: var(--gold-light); line-height: 1.08; }
+.kpi-sub { font-size: 12px; color: #D7C59A; margin-top: 6px; }
+.prog-track { width: 100%; height: 6px; background: rgba(245,197,66,0.16); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+.prog-fill { height: 100%; border-radius: 999px; }
 
-    .form-group input,
-    .form-group textarea {
-      width: 100%;
-      padding: 0.85rem 1.2rem;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.95rem;
-      border: 1.5px solid #e3eaf2;
-      border-radius: 16px;
-      background: #ffffff;
-      transition: 0.2s;
-      color: #0b1f3b;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01);
-    }
+.tabs { display: flex; gap: 6px; border-bottom: 1px solid rgba(251,191,36,0.24); margin-bottom: 16px; flex-wrap: wrap; }
+.tab-btn {
+  background: transparent; border: none; border-bottom: 2px solid transparent; padding: 10px 16px;
+  font-family: inherit; font-size: 13px; font-weight: 600; color: #BFA979; cursor: pointer;
+}
+.tab-btn.active { color: var(--gold-light); border-bottom-color: #FBBF24; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
 
-    .form-group input:focus,
-    .form-group textarea:focus {
-      outline: none;
-      border-color: #1a5bbf;
-      box-shadow: 0 0 0 4px rgba(26, 91, 191, 0.10);
-      background: #ffffff;
-    }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.pills-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.dim-pill {
+  border: 1px solid rgba(251,191,36,0.28); background: rgba(18,14,28,0.8); color: var(--muted);
+  border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.dim-pill.active { background: rgba(251,191,36,0.22); color: var(--gold-light); border-color: #FBBF24; }
 
-    .form-group textarea {
-      resize: vertical;
-      min-height: 150px;
-      line-height: 1.6;
-    }
+.ov-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; align-items: start; }
+@media (max-width: 980px) { .ov-grid { grid-template-columns: 1fr; } }
+.sec-h { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 600; color: var(--gold-light); margin-bottom: 8px; }
 
-    /* primary action */
-    .btn-analyze {
-      background: linear-gradient(145deg, #1a5bbf, #13458f);
-      color: white;
-      font-weight: 600;
-      font-size: 1.05rem;
-      padding: 0.9rem 2rem;
-      border: none;
-      border-radius: 40px;
-      width: 100%;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 8px 18px -6px rgba(26, 91, 191, 0.30);
-      letter-spacing: 0.2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.6rem;
-      margin-top: 0.3rem;
-    }
+.stage {
+  position: relative; width: 100%; height: 400px;
+  background:
+    radial-gradient(circle at 16% 14%, rgba(251,191,36,0.20), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(139,92,246,0.24), transparent 46%),
+    radial-gradient(circle at 80% 88%, rgba(244,63,94,0.16), transparent 44%),
+    radial-gradient(circle at 22% 90%, rgba(45,212,191,0.18), transparent 46%),
+    linear-gradient(160deg, #120E20 0%, #07060F 65%, #0D0A14 100%);
+  border: 1px solid rgba(251,191,36,0.34); border-radius: 18px;
+  box-shadow: 0 1px 0 rgba(255,238,173,0.26) inset, 0 10px 30px rgba(0,0,0,0.58);
+  overflow: hidden;
+}
+.stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.stage canvas:active { cursor: grabbing; }
+.hud-top { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: none; }
+.legend { display: flex; align-items: center; gap: 10px; background: rgba(15,13,9,0.82); border: 1px solid rgba(245,197,66,0.28); border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 600; color: #F3EAD3; }
+.lg { display: inline-flex; align-items: center; gap: 5px; }
+.sw { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.sw-ghost { background: rgba(245,197,66,0.24); border: 1.5px solid #F5C542; }
+.controls { display: flex; gap: 5px; pointer-events: auto; }
+.cbtn { border: 1px solid rgba(245,197,66,0.30); background: rgba(20,17,11,0.86); color: #EFE4C8; font-family: inherit; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
+.cbtn.active { background: linear-gradient(135deg, #F59E0B, #EC4899 52%, #8B5CF6); color: #fff; border-color: transparent; }
+.hint { position: absolute; bottom: 10px; right: 14px; font-size: 10.5px; font-weight: 600; color: #D9C38C; background: rgba(15,13,9,0.82); border: 1px solid rgba(245,197,66,0.24); padding: 3px 9px; border-radius: 999px; pointer-events: none; }
+.tooltip { position: absolute; pointer-events: none; opacity: 0; transform: translate(-50%,-108%); background: rgba(15,23,42,0.95); color: #F8FAFC; border: 1px solid rgba(251,191,36,0.35); border-radius: 10px; padding: 9px 12px; font-size: 11.5px; min-width: 175px; z-index: 20; transition: opacity 0.12s; }
+.tt-title { font-weight: 700; margin-bottom: 3px; }
+.tt-row { display: flex; justify-content: space-between; gap: 14px; color: #CBD5E1; }
+.tt-row b { color: #fff; }
 
-    .btn-analyze:hover {
-      background: linear-gradient(145deg, #124b9e, #0e3a78);
-      box-shadow: 0 12px 28px -8px rgba(26, 91, 191, 0.45);
-      transform: scale(1.01);
-    }
+.spot { border: 1px solid rgba(245,197,66,0.22); border-left-width: 4px; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: rgba(18,14,28,0.85); transition: transform 0.22s; }
+.spot:hover { transform: translateY(-3px); }
+.spot-critical { border-left-color: #FB7185; background: linear-gradient(135deg, rgba(136,19,55,0.28), rgba(16,13,20,0.92) 66%); }
+.spot-warning  { border-left-color: #F5C542; background: linear-gradient(135deg, rgba(120,82,12,0.28), rgba(16,13,20,0.92) 66%); }
+.spot-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.spot-name { font-size: 13px; font-weight: 700; }
+.bar-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.bar-lbl { width: 58px; font-weight: 600; }
+.bar-track { flex: 1; height: 7px; background: rgba(245,197,66,0.14); border-radius: 999px; overflow: hidden; }
+.bar-val { width: 40px; text-align: right; font-weight: 600; color: var(--ink); }
+.spot-foot { margin-top: 7px; font-size: 11px; color: var(--muted); }
 
-    .btn-analyze:active {
-      transform: scale(0.98);
-    }
+.bars-card { background: rgba(18,14,28,0.88); border: 1px solid rgba(251,191,36,0.28); border-radius: 16px; padding: 18px; }
+.bar-group { margin-bottom: 14px; }
+.bar-group-lbl { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; }
+.tbl-wrap { overflow-x: auto; border: 1px solid rgba(251,191,36,0.24); border-radius: 14px; background: rgba(16,13,24,0.88); margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid rgba(251,191,36,0.12); }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: #FDE68A; background: rgba(251,191,36,0.06); }
 
-    .btn-analyze:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
+.note-card { border: 1px solid rgba(245,197,66,0.22); border-left: 4px solid #F5C542; border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; background: rgba(18,14,28,0.88); }
+.note-critical { border-left-color: #FB7185; background: linear-gradient(135deg, rgba(136,19,55,0.28), rgba(14,12,20,0.92)); }
+.note-quote { font-size: 15.5px; font-weight: 500; color: #FFFBEB; line-height: 1.55; margin: 8px 0 10px; }
+.hl { background: linear-gradient(90deg, #F5C542, #FFE89A); color: #141006; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: rgba(245,197,66,0.08); border: 1px solid rgba(245,197,66,0.22); }
 
-    /* result section */
-    .result-section {
-      margin-top: 2.4rem;
-      border-top: 1.5px solid #e9eff6;
-      padding-top: 1.8rem;
-    }
-
-    .result-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.9rem;
-      flex-wrap: wrap;
-    }
-
-    .result-header h3 {
-      font-weight: 600;
-      font-size: 1.1rem;
-      color: #0b1f3b;
-      margin: 0;
-      letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .status-pill {
-      background: #edf3fc;
-      padding: 0.2rem 1.2rem;
-      border-radius: 40px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: #1d4a7a;
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
-      transition: all 0.15s;
-      border: 1px solid transparent;
-    }
-
-    .status-pill.ready {
-      background: #edf3fc;
-      color: #1d4a7a;
-    }
-    .status-pill.analyzing {
-      background: #e0e9fa;
-      color: #0f3f8a;
-      border-color: #b7cbe7;
-    }
-    .status-pill.done {
-      background: #e2f0e6;
-      color: #18653b;
-      border-color: #b2d6bf;
-    }
-    .status-pill.error {
-      background: #fce9e9;
-      color: #a12424;
-      border-color: #f0c8c8;
-    }
-
-    .output-panel {
-      background: #fafcff;
-      border-radius: 20px;
-      padding: 1.6rem 2rem;
-      border: 1px solid #e9eff6;
-      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.01), 0 4px 12px rgba(0, 20, 40, 0.02);
-      min-height: 120px;
-      max-height: 400px;
-      overflow-y: auto;
-      font-size: 0.95rem;
-      line-height: 1.7;
-      color: #162b44;
-      white-space: pre-wrap;
-      word-break: break-word;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .output-panel:empty::before {
-      content: "Analysis results will be displayed here";
-      color: #889eb9;
-      font-weight: 400;
-      opacity: 0.7;
-    }
-
-    .output-panel.loading-state {
-      background: #f4f9ff;
-      border-color: #c5d6f0;
-      color: #1d3b63;
-    }
-
-    .output-panel::-webkit-scrollbar {
-      width: 5px;
-    }
-    .output-panel::-webkit-scrollbar-track {
-      background: #eef3fa;
-      border-radius: 12px;
-    }
-    .output-panel::-webkit-scrollbar-thumb {
-      background: #b8cbe0;
-      border-radius: 12px;
-    }
-    .output-panel::-webkit-scrollbar-thumb:hover {
-      background: #9bb2ce;
-    }
-
-    .footer-note {
-      margin-top: 1rem;
-      font-size: 0.75rem;
-      color: #60758f;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 0.8rem;
-      border-top: 1px solid #edf2f9;
-      padding-top: 1rem;
-      letter-spacing: 0.2px;
-    }
-
-    .footer-note span {
-      background: #f1f6fd;
-      padding: 0.15rem 0.8rem;
-      border-radius: 30px;
-    }
-
-    /* utility */
-    .text-muted {
-      color: #5f7693;
-    }
-    .mt-1 { margin-top: 0.25rem; }
-  </style>
+.act-card { border: 1px solid rgba(245,197,66,0.26); border-left: 4px solid #F5C542; border-radius: 14px; padding: 16px 20px; margin-bottom: 12px; background: linear-gradient(135deg, rgba(44,34,14,0.34), rgba(14,12,20,0.92)); display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+.act-stat { min-width: 148px; text-align: right; background: rgba(245,197,66,0.10); border: 1px solid rgba(245,197,66,0.32); border-radius: 10px; padding: 10px 14px; }
+.act-num { font-family: 'Outfit', sans-serif; font-size: 25px; font-weight: 700; color: var(--gold-light); }
+.report-box { background: #0D0B07; color: #F8F0DA; border-radius: 14px; padding: 18px 22px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; border: 1px solid rgba(245,197,66,0.34); border-top: 3px solid #F5C542; margin-top: 12px; }
+.empty-ok { background: rgba(6,78,59,0.28); border: 1px solid rgba(52,211,153,0.40); border-radius: 14px; padding: 18px 20px; color: #D1FAE5; font-size: 14px; line-height: 1.55; }
+</style>
 </head>
 <body>
-<div class="analyzer-card">
+<div class="top-ribbon"></div>
+<div class="bg-layer" aria-hidden="true">
+  <span class="aurora a-gold"></span><span class="aurora a-violet"></span><span class="aurora a-teal"></span><span class="aurora a-rose"></span>
+  <span class="bubble b-gold" style="left:4%;width:38px;height:38px;animation-duration:17s;"></span>
+  <span class="bubble b-violet" style="left:12%;width:84px;height:84px;animation-duration:26s;animation-delay:-6s;"></span>
+  <span class="bubble b-cyan" style="left:21%;width:28px;height:28px;animation-duration:14s;animation-delay:-3s;"></span>
+  <span class="bubble b-rose" style="left:30%;width:62px;height:62px;animation-duration:23s;animation-delay:-11s;"></span>
+  <span class="bubble b-gold" style="left:39%;width:108px;height:108px;animation-duration:31s;animation-delay:-15s;"></span>
+  <span class="bubble b-cyan" style="left:48%;width:32px;height:32px;animation-duration:16s;animation-delay:-4s;"></span>
+  <span class="bubble b-rose" style="left:56%;width:72px;height:72px;animation-duration:25s;animation-delay:-9s;"></span>
+  <span class="bubble b-gold" style="left:65%;width:44px;height:44px;animation-duration:19s;animation-delay:-13s;"></span>
+  <span class="bubble b-violet" style="left:74%;width:92px;height:92px;animation-duration:29s;animation-delay:-2s;"></span>
+  <span class="bubble b-cyan" style="left:82%;width:26px;height:26px;animation-duration:15s;animation-delay:-8s;"></span>
+  <span class="bubble b-gold" style="left:89%;width:58px;height:58px;animation-duration:21s;animation-delay:-12s;"></span>
+  <span class="bubble b-rose" style="left:94%;width:40px;height:40px;animation-duration:18s;animation-delay:-5s;"></span>
+  <span class="spark" style="top:14%;left:18%;width:4px;height:4px;animation-duration:2.6s;"></span>
+  <span class="spark" style="top:22%;left:72%;width:5px;height:5px;animation-duration:3.4s;animation-delay:-1.1s;"></span>
+  <span class="spark" style="top:41%;left:88%;width:3px;height:3px;animation-duration:2.2s;animation-delay:-0.6s;"></span>
+  <span class="spark" style="top:64%;left:12%;width:4px;height:4px;animation-duration:3.1s;animation-delay:-2.0s;"></span>
+  <span class="spark" style="top:78%;left:54%;width:5px;height:5px;animation-duration:2.8s;animation-delay:-0.9s;"></span>
+</div>
 
-  <!-- header -->
-  <div class="card-header">
-    <h1>
-      Resume Analyzer
-      <small>OpenRouter</small>
-    </h1>
-    <span class="badge-premium">Premium</span>
-  </div>
-  <div class="sub-headline">
-    Paste resume text and target role for structured, actionable intelligence
-  </div>
+<div class="shell">
+  <aside class="sidebar">
+    <label class="lbl" for="langSel">🌐 Language / భాష</label>
+    <select id="langSel"></select>
 
-  <!-- form -->
-  <div class="form-group">
-    <label for="roleInput">Target Job Role <span class="required">*</span></label>
-    <input type="text" id="roleInput" placeholder="e.g. Product Designer, Data Scientist, Software Engineer" value="Software Engineer" />
-  </div>
-
-  <div class="form-group">
-    <label for="resumeInput">Resume Content <span class="required">*</span></label>
-    <textarea id="resumeInput" rows="8" placeholder="Paste the full text of your resume here...">Experienced software engineer with 6+ years in full-stack development. Led teams of 5, delivered microservices using Python, React, AWS. Strong background in system design, CI/CD, and agile practices.</textarea>
-  </div>
-
-  <button id="analyzeBtn" class="btn-analyze" onclick="analyzeResume()">
-    <span id="analyzeBtnText">Analyze Resume</span>
-  </button>
-
-  <!-- result panel -->
-  <div class="result-section">
-    <div class="result-header">
-      <h3>Analysis Output</h3>
-      <span id="statusBadge" class="status-pill ready">Ready</span>
+    <div class="sb-brand">
+      <div class="logo-box" style="width:34px;height:34px;border-radius:9px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 1 0 9 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M14.5 3.35A9 9 0 0 1 20.65 9.5" stroke="#FEF08A" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2.5 3"/><circle cx="12" cy="12" r="3.4" fill="#fff"/></svg>
+      </div>
+      <div><div class="sb-title">BlindSpot</div><div class="sb-sub" id="sbSub">Audit Workspace</div></div>
     </div>
-    <div id="outputPanel" class="output-panel">Analysis results will be displayed here</div>
-    <div class="footer-note">
-      <span>Powered by OpenRouter · Flask API</span>
-      <span>v2.2</span>
+
+    <div class="sb-sec" id="secSource">Dataset Source</div>
+    <div class="seg">
+      <button id="srcDemoBtn" class="active" type="button">Demo data</button>
+      <button id="srcUpBtn" type="button">Upload CSVs</button>
     </div>
-  </div>
+
+    <div id="demoBox" style="margin-top:10px;">
+      <select id="scenarioSel"></select>
+    </div>
+
+    <div id="uploadBox" style="display:none;margin-top:10px;">
+      <label class="lbl" id="lblUpResp">Survey responses CSV</label>
+      <input type="file" id="fileResp" accept=".csv" />
+      <div class="up-status" id="stResp"></div>
+      <label class="lbl" id="lblUpPop">Population benchmark CSV</label>
+      <input type="file" id="filePop" accept=".csv" />
+      <div class="up-status" id="stPop"></div>
+      <label class="chk-row"><input type="checkbox" id="autoBench" checked /> Auto-create equal benchmark if no Population CSV</label>
+    </div>
+
+    <div class="sb-sec" id="secClaim">Claim to Audit</div>
+    <textarea id="findingInput" rows="3"></textarea>
+
+    <div class="sb-sec" id="secNotes">Sampling Methodology Notes</div>
+    <textarea id="notesInput" rows="5"></textarea>
+
+    <div class="sb-sec" id="secSens">Detection sensitivity (<span id="cutoffVal">50</span>%)</div>
+    <input type="range" id="cutoffSlider" min="20" max="90" step="5" value="50" style="width:100%;accent-color:#FBBF24;" />
+
+    <div class="sb-note" id="sbNote"></div>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <div class="header-left">
+        <div class="logo-box">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 1 0 9 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M14.5 3.35A9 9 0 0 1 20.65 9.5" stroke="#FEF08A" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2.5 3"/><circle cx="12" cy="12" r="3.4" fill="#fff"/></svg>
+        </div>
+        <div>
+          <div class="title">BlindSpot</div>
+          <div class="subtitle" id="heroSub"></div>
+        </div>
+        <span id="riskPill"></span>
+      </div>
+      <button class="btn-primary" id="dlTopBtn" type="button">⬇ Download report</button>
+    </div>
+
+    <div id="heroBanner"></div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="tabs" id="tabBar">
+      <button class="tab-btn active" data-tab="overview" type="button"></button>
+      <button class="tab-btn" data-tab="notes" type="button"></button>
+      <button class="tab-btn" data-tab="action" type="button"></button>
+      <button class="tab-btn" data-tab="export" type="button"></button>
+    </div>
+
+    <section class="tab-panel active" id="tab-overview">
+      <div class="toolbar">
+        <div class="pills-bar" id="dimPills"></div>
+        <div class="seg" style="width:auto;min-width:230px;">
+          <button id="view3dBtn" class="active" type="button">3D Pillars</button>
+          <button id="viewBarsBtn" type="button">Comparison Bars</button>
+        </div>
+      </div>
+      <div class="ov-grid">
+        <div>
+          <div class="sec-h" id="chartTitle"></div>
+          <div class="stage" id="stage3d">
+            <canvas id="c3d"></canvas>
+            <div class="hud-top">
+              <div class="legend">
+                <span class="lg"><span class="sw sw-ghost"></span><span id="lgTarget">Target %</span></span>
+                <span class="lg"><span class="sw" style="background:#F43F5E"></span><span id="lgMissing">Missing</span></span>
+                <span class="lg"><span class="sw" style="background:#F59E0B"></span><span id="lgLow">Low</span></span>
+                <span class="lg"><span class="sw" style="background:#10B981"></span><span id="lgOk">OK</span></span>
+              </div>
+              <div class="controls">
+                <button class="cbtn active" id="btnIso" type="button">Iso</button>
+                <button class="cbtn" id="btnFront" type="button">Front</button>
+                <button class="cbtn" id="btnTop" type="button">Top</button>
+                <button class="cbtn active" id="btnOrbit" type="button">Orbit</button>
+              </div>
+            </div>
+            <div class="hint" id="hintTxt"></div>
+            <div class="tooltip" id="tt3d"></div>
+          </div>
+          <div class="bars-card" id="barsView" style="display:none;"></div>
+        </div>
+        <div>
+          <div class="sec-h" id="whoTitle"></div>
+          <div id="spotList"></div>
+        </div>
+      </div>
+      <div class="sec-h" id="tableTitle" style="margin-top:20px;"></div>
+      <div class="tbl-wrap" id="gapTable"></div>
+    </section>
+
+    <section class="tab-panel" id="tab-notes"></section>
+    <section class="tab-panel" id="tab-action"></section>
+    <section class="tab-panel" id="tab-export">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn-primary" id="dlTxtBtn" type="button"></button>
+        <button class="btn-sec" id="dlMdBtn" type="button"></button>
+        <button class="btn-sec" id="dlCsvBtn" type="button"></button>
+      </div>
+      <div class="report-box" id="reportPreview"></div>
+    </section>
+  </main>
 </div>
 
 <script>
-  (function() {
-    const roleInput = document.getElementById('roleInput');
-    const resumeInput = document.getElementById('resumeInput');
-    const outputDiv = document.getElementById('outputPanel');
-    const statusBadge = document.getElementById('statusBadge');
-    const analyzeBtn = document.getElementById('analyzeBtn');
-    const analyzeBtnText = document.getElementById('analyzeBtnText');
+const SCENARIOS = {"original": {"label": "📱 App Service Survey (Original Demo)", "responses_csv": "age_group,area,smartphone,support\n60+,Rural,Yes,Yes\n60+,Urban,Yes,Yes\n60+,Urban,Yes,Yes\n60+,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,No\n36-59,Rural,Yes,No\n36-59,Urban,Yes,No\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Rural,Yes,Yes\n36-59,Urban,Yes,No\n18-35,Urban,Yes,No\n36-59,Urban,Yes,No\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Rural,Yes,Yes\n18-35,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n18-35,Urban,Yes,No\n36-59,Urban,Yes,No\n18-35,Urban,Yes,No\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n18-35,Rural,Yes,Yes\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,No\n18-35,Urban,Yes,No\n36-59,Urban,Yes,No\n36-59,Rural,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,No\n36-59,Rural,Yes,No\n18-35,Urban,Yes,No\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Rural,Yes,Yes\n36-59,Urban,Yes,No\n36-59,Urban,Yes,No\n18-35,Urban,Yes,No\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Rural,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,No\n36-59,Urban,Yes,No\n18-35,Urban,Yes,No\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Rural,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n18-35,Urban,Yes,No\n18-35,Urban,Yes,No\n18-35,Urban,Yes,No\n36-59,Rural,Yes,Yes\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,No\n18-35,Rural,Yes,No\n36-59,Urban,Yes,No\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n18-35,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n36-59,Urban,Yes,Yes\n36-59,Rural,Yes,Yes\n36-59,Urban,Yes,No\n36-59,Urban,Yes,No\n18-35,Urban,Yes,No\n", "population_csv": "column,group,percent\nage_group,18-35,40\nage_group,36-59,40\nage_group,60+,20\narea,Urban,45\narea,Rural,55\nsmartphone,Yes,65\nsmartphone,No,35\n", "notes": "Survey was collected online through our mobile app.\nQuestions were in English only.\nPeople without a registered account were not included.", "finding": "70% of people support an app-based service"}, "digital_health": {"label": "🏥 Digital Health Survey (Telemedicine)", "responses_csv": "age_group,area,smartphone,income_level,language,prefer_app\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,English,Yes\n60+,Urban,Yes,Middle,Telugu,No\n36-59,Urban,Yes,Low,English,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Middle,English,No\n36-59,Urban,Yes,High,English,Yes\n60+,Urban,Yes,High,Telugu,No\n18-35,Urban,Yes,Middle,English,No\n36-59,Urban,Yes,Middle,Telugu,Yes\n18-35,Urban,Yes,Middle,English,No\n18-35,Urban,No,High,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n60+,Urban,Yes,Low,English,No\n36-59,Urban,Yes,High,English,Yes\n18-35,Rural,Yes,Middle,English,Yes\n36-59,Semi-Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Semi-Urban,Yes,High,English,Yes\n36-59,Rural,Yes,High,English,No\n36-59,Urban,Yes,High,English,No\n18-35,Urban,Yes,High,English,Yes\n60+,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Semi-Urban,Yes,Middle,English,No\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Urban,No,Middle,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n18-35,Semi-Urban,Yes,Low,English,Yes\n60+,Semi-Urban,Yes,Low,Telugu,Yes\n18-35,Urban,Yes,Middle,English,No\n18-35,Semi-Urban,Yes,Middle,Hindi,No\n18-35,Urban,Yes,Middle,Hindi,Yes\n18-35,Urban,Yes,High,English,No\n18-35,Rural,Yes,Middle,English,No\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Low,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,No,Low,English,Yes\n18-35,Semi-Urban,Yes,Low,English,Yes\n36-59,Urban,Yes,Low,English,Yes\n36-59,Urban,Yes,Low,English,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,Low,Telugu,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,Middle,English,No\n36-59,Urban,Yes,High,English,Yes\n18-35,Semi-Urban,Yes,Low,Telugu,Yes\n18-35,Urban,Yes,Low,English,Yes\n18-35,Semi-Urban,Yes,Low,Telugu,No\n18-35,Urban,Yes,Low,Telugu,No\n36-59,Urban,Yes,Middle,Telugu,No\n18-35,Semi-Urban,Yes,Middle,Telugu,Yes\n18-35,Urban,Yes,Low,Hindi,Yes\n36-59,Urban,No,High,Telugu,Yes\n60+,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Low,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n18-35,Semi-Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Middle,Hindi,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Semi-Urban,Yes,Middle,English,No\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,Telugu,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Rural,Yes,Middle,English,No\n18-35,Semi-Urban,Yes,Low,English,No\n36-59,Urban,Yes,High,Telugu,Yes\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Semi-Urban,Yes,High,Telugu,No\n18-35,Urban,Yes,High,Telugu,No\n18-35,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,High,Hindi,Yes\n36-59,Semi-Urban,Yes,High,Hindi,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,English,Yes\n36-59,Rural,Yes,Middle,English,No\n60+,Urban,Yes,Middle,English,No\n18-35,Urban,Yes,High,English,No\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Semi-Urban,Yes,Low,English,No\n36-59,Urban,Yes,Low,English,Yes\n18-35,Urban,Yes,High,English,No\n36-59,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Semi-Urban,Yes,Middle,English,No\n18-35,Urban,Yes,High,English,Yes\n18-35,Semi-Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n60+,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Middle,Hindi,Yes\n36-59,Urban,Yes,High,Telugu,Yes\n18-35,Urban,Yes,Middle,Hindi,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,No,Middle,Telugu,No\n36-59,Urban,Yes,Middle,English,No\n60+,Urban,Yes,High,English,No\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Low,Telugu,Yes\n36-59,Semi-Urban,Yes,High,English,No\n36-59,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,High,Hindi,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Rural,Yes,High,Hindi,No\n36-59,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,High,English,Yes\n18-35,Rural,Yes,High,English,Yes\n18-35,Rural,Yes,High,Hindi,No\n18-35,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Low,English,Yes\n18-35,Rural,Yes,Middle,English,No\n18-35,Urban,No,Low,English,Yes\n36-59,Urban,Yes,High,English,Yes\n60+,Urban,Yes,Middle,Telugu,Yes\n36-59,Semi-Urban,Yes,High,English,No\n18-35,Semi-Urban,Yes,Middle,English,No\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,Telugu,Yes\n36-59,Semi-Urban,No,High,English,No\n36-59,Semi-Urban,Yes,Middle,English,No\n36-59,Urban,Yes,Middle,English,No\n18-35,Urban,Yes,High,Telugu,No\n18-35,Urban,Yes,High,Telugu,Yes\n18-35,Urban,Yes,Low,English,Yes\n18-35,Urban,Yes,Middle,English,No\n18-35,Semi-Urban,Yes,Middle,English,No\n18-35,Semi-Urban,Yes,Middle,Telugu,No\n18-35,Semi-Urban,Yes,Middle,English,Yes\n18-35,Semi-Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,English,No\n18-35,Urban,Yes,Middle,English,Yes\n60+,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,English,No\n18-35,Semi-Urban,Yes,Middle,English,No\n36-59,Urban,Yes,High,English,No\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,English,No\n18-35,Semi-Urban,Yes,Middle,Telugu,No\n36-59,Urban,Yes,Middle,Hindi,Yes\n60+,Semi-Urban,Yes,Low,Hindi,No\n18-35,Semi-Urban,Yes,High,English,No\n36-59,Urban,Yes,Low,English,Yes\n18-35,Semi-Urban,Yes,Low,English,Yes\n36-59,Semi-Urban,Yes,Middle,English,No\n18-35,Urban,Yes,Low,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Middle,Hindi,Yes\n18-35,Urban,Yes,High,English,Yes\n18-35,Rural,Yes,Middle,English,Yes\n36-59,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,English,No\n18-35,Semi-Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,Hindi,Yes\n36-59,Semi-Urban,Yes,Middle,Hindi,Yes\n18-35,Urban,Yes,High,Telugu,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Rural,Yes,Middle,English,Yes\n36-59,Semi-Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Middle,Telugu,Yes\n36-59,Urban,Yes,High,Telugu,Yes\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Semi-Urban,Yes,Low,English,Yes\n18-35,Urban,Yes,Middle,English,No\n18-35,Urban,Yes,High,Telugu,No\n36-59,Urban,Yes,Middle,Telugu,Yes\n18-35,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,High,Telugu,Yes\n18-35,Semi-Urban,Yes,Middle,Telugu,No\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Semi-Urban,Yes,High,Telugu,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,Telugu,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,English,No\n18-35,Urban,Yes,Low,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,High,English,No\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Low,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Low,English,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,Telugu,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,Hindi,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Semi-Urban,Yes,Middle,Telugu,Yes\n18-35,Urban,Yes,High,Telugu,Yes\n18-35,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Middle,Telugu,Yes\n36-59,Urban,Yes,Low,English,Yes\n18-35,Urban,Yes,High,Telugu,Yes\n18-35,Urban,Yes,High,English,No\n36-59,Urban,Yes,Middle,Telugu,Yes\n18-35,Rural,Yes,Middle,English,Yes\n18-35,Urban,Yes,Low,English,Yes\n36-59,Semi-Urban,Yes,High,English,Yes\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,High,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n60+,Urban,Yes,Middle,English,No\n18-35,Urban,Yes,Middle,English,Yes\n36-59,Urban,Yes,Middle,English,Yes\n18-35,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,English,Yes\n18-35,Semi-Urban,Yes,Low,English,Yes\n36-59,Urban,Yes,High,Telugu,Yes\n18-35,Urban,Yes,High,Telugu,Yes\n60+,Urban,Yes,Low,English,No\n36-59,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,High,English,Yes\n18-35,Urban,Yes,Middle,Hindi,Yes\n60+,Rural,Yes,High,English,No\n", "population_csv": "column,group,percent\nage_group,18-35,38\nage_group,36-59,42\nage_group,60+,20\narea,Urban,34\narea,Semi-Urban,22\narea,Rural,44\nsmartphone,Yes,68\nsmartphone,No,32\nincome_level,Low,42\nincome_level,Middle,40\nincome_level,High,18\nlanguage,Telugu,56\nlanguage,Hindi,22\nlanguage,English,22\n", "notes": "Feedback form was shared online through WhatsApp and our hospital mobile app.\nSurvey interface and consent form were available in English only.\nWalk-in clinic patients without a registered ABHA digital ID were not included.", "finding": "75% of patients prefer app-based doctor consultations over clinic visits"}, "scholarship_portal": {"label": "🎓 Scholarship Portal (Survivorship Bias)", "responses_csv": "college_type,area,device_access,gender,application_status,portal_easy\nGovt Degree,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Female,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,No\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Rural,Smartphone Only,Female,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,No\nGovt Degree,Urban,Smartphone Only,Female,Yes,Yes\nPolytechnic/ITI,Urban,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Rural,Laptop/WiFi,Male,Yes,No\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Male,Yes,No\nPolytechnic/ITI,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Urban,Smartphone Only,Female,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Female,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,No\nPrivate Engg,Rural,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Rural,Smartphone Only,Female,Yes,No\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,Yes\nPolytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Rural,Smartphone Only,Female,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Female,Yes,Yes\nPolytechnic/ITI,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Rural,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Rural,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Rural,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,No\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Female,Yes,No\nGovt Degree,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Urban,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Rural,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,No\nGovt Degree,Urban,Laptop/WiFi,Female,Yes,Yes\nPolytechnic/ITI,Rural,Smartphone Only,Female,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,No\nPrivate Engg,Rural,Smartphone Only,Male,Yes,Yes\nPolytechnic/ITI,Urban,Smartphone Only,Female,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Female,Yes,No\nPrivate Engg,Rural,Laptop/WiFi,Female,Yes,No\nPrivate Engg,Urban,Smartphone Only,Female,Yes,No\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,No\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,No\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Rural,Laptop/WiFi,Female,Yes,No\nGovt Degree,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Rural,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Female,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Rural,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Rural,Smartphone Only,Male,Yes,No\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Rural,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Rural,Smartphone Only,Female,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Female,Yes,No\nPrivate Engg,Rural,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Rural,Smartphone Only,Male,Yes,No\nPrivate Engg,Rural,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Rural,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Rural,Smartphone Only,Female,Yes,No\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Female,Yes,Yes\nPolytechnic/ITI,Urban,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Female,Yes,No\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Rural,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,No\nPrivate Engg,Rural,Smartphone Only,Male,Yes,No\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,No\nGovt Degree,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,No\nPrivate Engg,Rural,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,No\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Female,Yes,Yes\nGovt Degree,Rural,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,No\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Urban,Smartphone Only,Male,Yes,No\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Urban,Smartphone Only,Female,Yes,No\nPolytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Male,Yes,No\nGovt Degree,Urban,Smartphone Only,Female,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Male,Yes,No\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,No\nPolytechnic/ITI,Urban,Laptop/WiFi,Female,Yes,Yes\nPolytechnic/ITI,Urban,Smartphone Only,Female,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,Yes\nPolytechnic/ITI,Urban,Smartphone Only,Male,Yes,No\nGovt Degree,Urban,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Female,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Female,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,No\nPolytechnic/ITI,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Rural,Smartphone Only,Female,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,No\nPolytechnic/ITI,Urban,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Female,Yes,Yes\nPolytechnic/ITI,Urban,Smartphone Only,Male,Yes,Yes\nGovt Degree,Rural,Smartphone Only,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Female,Yes,No\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Rural,Laptop/WiFi,Female,Yes,Yes\nPolytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,No\nGovt Degree,Urban,Smartphone Only,Female,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPolytechnic/ITI,Urban,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,No\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,No\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Female,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Rural,Smartphone Only,Female,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,No\nPrivate Engg,Urban,Smartphone Only,Male,Yes,No\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Smartphone Only,Male,Yes,No\nGovt Degree,Rural,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Rural,Smartphone Only,Male,Yes,No\nGovt Degree,Urban,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Rural,Smartphone Only,Female,Yes,Yes\nPolytechnic/ITI,Rural,Smartphone Only,Female,Yes,No\nPrivate Engg,Rural,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Male,Yes,No\nPrivate Engg,Urban,Smartphone Only,Female,Yes,No\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Female,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,No\nPrivate Engg,Rural,Laptop/WiFi,Female,Yes,Yes\nPolytechnic/ITI,Urban,Smartphone Only,Male,Yes,Yes\nPolytechnic/ITI,Urban,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Male,Yes,Yes\nPrivate Engg,Urban,Smartphone Only,Male,Yes,No\nGovt Degree,Rural,Laptop/WiFi,Male,Yes,Yes\nPrivate Engg,Rural,Laptop/WiFi,Male,Yes,No\nPrivate Engg,Rural,Smartphone Only,Male,Yes,No\nPrivate Engg,Urban,Laptop/WiFi,Female,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Male,Yes,Yes\nGovt Degree,Urban,Laptop/WiFi,Female,Yes,Yes\n", "population_csv": "column,group,percent\ncollege_type,Private Engg,28\ncollege_type,Govt Degree,46\ncollege_type,Polytechnic/ITI,26\narea,Urban,40\narea,Rural,60\ndevice_access,Laptop/WiFi,25\ndevice_access,Smartphone Only,50\ndevice_access,Shared/No Device,25\ngender,Male,52\ngender,Female,48\napplication_status,Yes,72\napplication_status,No,28\n", "notes": "Popup feedback survey appeared online after final portal submission only.\nStudents who faced errors or dropped out before submitting were excluded.\nQuestions were shown in English only with no phone helpline option.", "finding": "77% of students find the online scholarship portal easy to use"}, "municipal_water": {"label": "💧 Municipal Water Survey (Balanced · 0 Gaps)", "responses_csv": "ward_type,age_group,housing_type,water_ok\nEast,60+,Apartment,Yes\nCentral,18-35,Independent,Yes\nEast,36-59,Independent,No\nOutskirts,18-35,Independent,Yes\nOutskirts,18-35,Apartment,No\nOutskirts,36-59,Apartment,Yes\nEast,36-59,Slum/Basti,No\nOutskirts,18-35,Slum/Basti,No\nEast,36-59,Independent,No\nOutskirts,18-35,Apartment,Yes\nCentral,18-35,Slum/Basti,No\nEast,36-59,Independent,Yes\nCentral,36-59,Independent,Yes\nEast,36-59,Apartment,No\nEast,36-59,Independent,No\nOutskirts,18-35,Independent,No\nOutskirts,18-35,Apartment,Yes\nEast,36-59,Apartment,No\nOutskirts,18-35,Independent,Yes\nCentral,60+,Independent,No\nOutskirts,18-35,Apartment,No\nCentral,60+,Independent,Yes\nOutskirts,18-35,Apartment,Yes\nEast,18-35,Independent,Yes\nEast,36-59,Independent,Yes\nCentral,36-59,Independent,Yes\nEast,18-35,Slum/Basti,Yes\nEast,36-59,Apartment,No\nOutskirts,36-59,Slum/Basti,No\nEast,18-35,Independent,No\nCentral,18-35,Independent,Yes\nOutskirts,18-35,Slum/Basti,No\nOutskirts,18-35,Independent,Yes\nOutskirts,18-35,Independent,Yes\nCentral,36-59,Apartment,Yes\nEast,36-59,Independent,No\nCentral,60+,Independent,Yes\nCentral,36-59,Apartment,Yes\nOutskirts,60+,Slum/Basti,Yes\nOutskirts,60+,Independent,Yes\nEast,18-35,Independent,Yes\nOutskirts,36-59,Apartment,No\nOutskirts,36-59,Independent,Yes\nOutskirts,18-35,Apartment,Yes\nOutskirts,18-35,Independent,Yes\nOutskirts,18-35,Apartment,Yes\nOutskirts,36-59,Independent,Yes\nCentral,18-35,Apartment,No\nEast,18-35,Apartment,Yes\nEast,36-59,Slum/Basti,Yes\nEast,18-35,Apartment,Yes\nOutskirts,60+,Independent,Yes\nOutskirts,18-35,Apartment,Yes\nEast,36-59,Independent,Yes\nOutskirts,18-35,Independent,Yes\nOutskirts,18-35,Independent,No\nCentral,18-35,Slum/Basti,No\nCentral,60+,Independent,Yes\nEast,36-59,Apartment,No\nCentral,18-35,Slum/Basti,No\nCentral,60+,Slum/Basti,Yes\nCentral,36-59,Apartment,Yes\nOutskirts,36-59,Apartment,Yes\nCentral,18-35,Apartment,Yes\nOutskirts,18-35,Independent,Yes\nCentral,36-59,Independent,Yes\nCentral,18-35,Apartment,No\nEast,36-59,Slum/Basti,No\nOutskirts,36-59,Apartment,Yes\nEast,60+,Independent,Yes\nCentral,18-35,Apartment,No\nOutskirts,18-35,Slum/Basti,No\nOutskirts,60+,Slum/Basti,Yes\nOutskirts,18-35,Slum/Basti,No\nCentral,60+,Apartment,No\nOutskirts,18-35,Slum/Basti,No\nCentral,36-59,Slum/Basti,No\nOutskirts,18-35,Independent,No\nEast,36-59,Apartment,No\nOutskirts,36-59,Apartment,Yes\nCentral,18-35,Apartment,Yes\nCentral,60+,Apartment,Yes\nOutskirts,60+,Slum/Basti,Yes\nCentral,36-59,Slum/Basti,No\nOutskirts,60+,Slum/Basti,Yes\nOutskirts,36-59,Apartment,Yes\nCentral,18-35,Slum/Basti,No\nOutskirts,36-59,Apartment,No\nOutskirts,60+,Slum/Basti,Yes\nEast,18-35,Apartment,Yes\nCentral,36-59,Slum/Basti,No\nEast,60+,Slum/Basti,Yes\nEast,60+,Slum/Basti,Yes\nEast,60+,Apartment,No\nCentral,60+,Apartment,No\nCentral,36-59,Independent,No\nEast,18-35,Apartment,Yes\nCentral,18-35,Apartment,Yes\nOutskirts,60+,Slum/Basti,No\nEast,36-59,Apartment,Yes\nOutskirts,36-59,Independent,Yes\nCentral,60+,Apartment,Yes\nOutskirts,18-35,Apartment,Yes\nOutskirts,36-59,Slum/Basti,Yes\nEast,36-59,Independent,Yes\nOutskirts,18-35,Slum/Basti,Yes\nCentral,18-35,Apartment,Yes\nOutskirts,36-59,Apartment,Yes\nCentral,18-35,Independent,No\nCentral,18-35,Independent,Yes\nOutskirts,36-59,Apartment,Yes\nCentral,18-35,Apartment,No\nEast,36-59,Independent,Yes\nCentral,36-59,Apartment,No\nEast,36-59,Apartment,Yes\nCentral,18-35,Apartment,No\nOutskirts,18-35,Apartment,Yes\nOutskirts,36-59,Independent,No\nOutskirts,36-59,Independent,No\nEast,60+,Independent,Yes\nOutskirts,36-59,Independent,No\nOutskirts,36-59,Independent,Yes\nOutskirts,18-35,Slum/Basti,No\nOutskirts,18-35,Independent,No\nEast,60+,Independent,No\nCentral,60+,Slum/Basti,Yes\nEast,36-59,Apartment,Yes\nEast,60+,Slum/Basti,No\nEast,36-59,Independent,Yes\nEast,36-59,Slum/Basti,No\nEast,18-35,Apartment,Yes\nEast,36-59,Independent,Yes\nEast,18-35,Apartment,Yes\nEast,36-59,Apartment,No\nEast,18-35,Independent,No\nOutskirts,18-35,Slum/Basti,Yes\nCentral,36-59,Independent,Yes\nOutskirts,18-35,Slum/Basti,No\nOutskirts,18-35,Independent,Yes\nCentral,18-35,Slum/Basti,No\nOutskirts,60+,Slum/Basti,No\nCentral,18-35,Independent,Yes\nOutskirts,60+,Apartment,Yes\nOutskirts,60+,Apartment,Yes\nOutskirts,36-59,Apartment,No\nEast,36-59,Apartment,Yes\nEast,36-59,Apartment,No\nEast,18-35,Apartment,No\nOutskirts,36-59,Apartment,Yes\nCentral,36-59,Slum/Basti,No\nEast,36-59,Apartment,Yes\nCentral,36-59,Independent,Yes\nOutskirts,36-59,Independent,Yes\nCentral,60+,Apartment,No\nEast,36-59,Independent,Yes\nCentral,36-59,Independent,No\nEast,18-35,Independent,Yes\nOutskirts,18-35,Independent,Yes\nCentral,18-35,Apartment,No\nEast,60+,Apartment,Yes\nOutskirts,18-35,Apartment,No\nOutskirts,60+,Slum/Basti,No\nOutskirts,36-59,Independent,Yes\nOutskirts,18-35,Independent,Yes\nCentral,36-59,Independent,Yes\nOutskirts,18-35,Independent,No\nOutskirts,36-59,Independent,No\nOutskirts,60+,Apartment,Yes\nCentral,18-35,Slum/Basti,No\nCentral,36-59,Apartment,Yes\nEast,36-59,Apartment,No\nEast,18-35,Apartment,No\nEast,60+,Independent,No\nCentral,60+,Independent,No\nEast,18-35,Apartment,No\nCentral,18-35,Independent,Yes\nOutskirts,36-59,Apartment,Yes\nOutskirts,36-59,Independent,Yes\nEast,18-35,Apartment,No\nCentral,36-59,Independent,No\nCentral,36-59,Independent,Yes\nOutskirts,36-59,Apartment,Yes\nEast,18-35,Apartment,No\nCentral,36-59,Independent,Yes\nOutskirts,18-35,Apartment,Yes\nEast,18-35,Slum/Basti,Yes\nCentral,36-59,Independent,Yes\nOutskirts,60+,Apartment,No\nEast,18-35,Slum/Basti,No\nEast,18-35,Independent,Yes\nOutskirts,36-59,Apartment,Yes\nOutskirts,18-35,Slum/Basti,Yes\nEast,18-35,Slum/Basti,No\nOutskirts,18-35,Independent,Yes\nEast,36-59,Independent,Yes\nOutskirts,36-59,Apartment,Yes\nOutskirts,18-35,Independent,Yes\nOutskirts,18-35,Independent,Yes\nCentral,18-35,Apartment,Yes\nCentral,36-59,Apartment,Yes\n", "population_csv": "column,group,percent\nward_type,Central,30\nward_type,East,35\nward_type,Outskirts,35\nage_group,18-35,38\nage_group,36-59,42\nage_group,60+,20\nhousing_type,Apartment,35\nhousing_type,Independent,43\nhousing_type,Slum/Basti,22\n", "notes": "Trained field volunteers conducted door-to-door household interviews across all municipal wards.\nPaper questionnaires were read aloud in Telugu, Hindi, and Urdu to ensure equal participation.\nMorning and evening visits covered working families, elderly residents, and daily-wage earners.", "finding": "60% of households report satisfactory morning water pressure"}};
+const I18N = {"languages": {"en": "English", "te": "తెలుగు (Telugu)", "hi": "हिन्दी (Hindi)", "ta": "தமிழ் (Tamil)", "kn": "ಕನ್ನಡ (Kannada)"}, "strings": {"en": {"brand_sub": "Audit Workspace", "language_label": "Language", "dataset_source": "Dataset Source", "demo_data": "Demo data", "upload_csvs": "Upload CSVs", "upload_responses": "Survey responses CSV", "upload_pop": "Population benchmark CSV", "upload_pop_help": "Required columns: column, group, percent", "download_templates": "Download CSV templates", "claim_section": "Claim to Audit", "claim_placeholder": "e.g. 70% of residents support the new service", "demo_finding": "70% of people support an app-based service", "notes_section": "Sampling Methodology Notes", "notes_placeholder": "Describe how respondents were reached, language used, and who was excluded...", "sensitivity": "Detection sensitivity", "cutoff_label": "Underrepresented cutoff (% of target share)", "cutoff_help": "Groups below this fraction of their population share are flagged as Underrepresented. 0% is always Missing.", "sidebar_note_title": "How it works:", "sidebar_note_body": "BlindSpot compares your sample share to a population benchmark and scans methodology notes for exclusion clues. Everything runs locally—no data leaves this device.", "subtitle": "Who is missing from your data?", "hero_subtitle": "Representation audit & bias check — before you publish a claim", "download_report": "Download report", "upload_empty_title": "Upload your survey and benchmark CSVs to begin", "upload_empty_sub": "Use the sidebar on the left, or switch back to Demo data for a live walkthrough.", "upload_resp_desc": "One row per respondent, with demographic columns (e.g. age_group, area, smartphone).", "upload_pop_desc": "Exact columns column, group, and percent (target share from 0 to 100).", "err_cols": "The population CSV must include `column`, `group`, and `percent` columns, and the responses CSV cannot be empty.", "err_num": "All values in the population CSV `percent` column must be valid numbers.", "err_read": "Could not read CSV files", "risk_critical": "Critical Risk", "risk_warning": "Moderate Risk", "risk_ok": "Representative Sample", "gaps_word": "Gaps", "hero_kicker": "Executive Verdict · Scope: Surveyed Respondents Only", "tag_demo": "Synthetic Demo", "tag_upload": "Uploaded Data", "no_claim": "No claim statement entered yet", "verdict_hold": "Hold before generalizing this claim:", "verdict_limit": "Restrict this finding to the {n} surveyed respondents until outreach closes these gaps.", "verdict_missing": "{c} group(s) completely missing", "verdict_under": "{c} group(s) underrepresented", "verdict_nodata": "{c} group(s) have no column data", "verdict_notes": "{c} sampling-note warning(s) triggered", "verdict_ok": "All {total} benchmarked groups meet the {pct}% representation threshold and no bias keywords were found. Unlisted groups or unrecorded exclusions may still exist.", "kpi_coverage": "Coverage Score", "kpi_coverage_sub": "{ok} of {total} groups adequately represented", "kpi_responses": "Responses Audited", "kpi_responses_sub": "Across {dims} demographic dimension(s)", "kpi_gaps": "Group Gaps Found", "kpi_gaps_none": "No groups below threshold", "kpi_notes": "Notes Warnings", "kpi_notes_sub": "Across {lines} flagged line(s) of notes", "tab_overview": "Overview & Gaps", "tab_notes": "Methodology Notes ({c})", "tab_action": "Action Plan ({c})", "tab_export": "Report & Export", "all_dims": "All dimensions", "view_3d": "3D Pillars", "view_dumbbell": "Gap Dumbbell", "view_bars": "Comparison Bars", "chart_title": "Sample vs. Population Benchmark", "no_plot_data": "No matching response column data available to plot for this filter.", "legend_target": "Population target", "legend_sample": "Your sample", "legend_missing": "Missing (0%)", "legend_under": "Underrepresented", "legend_low": "Low", "legend_ok": "OK", "who_missing": "Who Is Missing?", "no_gaps_title": "No gaps in this view.", "no_gaps_body": "Every listed group meets the current representation cutoff. Remember to verify groups absent from the benchmark CSV.", "col_missing_note": "Column not found in responses CSV.", "lbl_target": "Target", "lbl_sample": "Sample", "lbl_gap": "Gap", "lbl_of_responses": "{c} of {n} responses", "full_table_title": "Full Representation Table", "col_dim": "Dimension", "col_group": "Group", "col_target": "Target %", "col_sample": "Sample %", "col_gap": "Gap (pp)", "col_count": "Responses", "col_status": "Status", "status_Missing": "Missing", "status_Underrepresented": "Underrepresented", "status_OK": "OK", "status_No data": "No data", "notes_title": "Bias Clues in Sampling Notes", "notes_sub": "Keywords matched inside each line are highlighted and grouped so duplicates never clutter your review.", "notes_empty": "No sampling notes provided. Add methodology notes in the sidebar to check for hidden exclusions.", "notes_clean_title": "No bias keywords matched in your notes.", "notes_clean_body": "Keyword scanning can miss subtle exclusions (such as time-of-day bias or venue choice). Please review the notes manually.", "source_note_line": "Source Note Line", "sev_critical": "Exclusion Stated", "sev_high": "Access Risk", "sev_medium": "Scope Limit", "action_title": "Prioritized Outreach Roadmap", "action_sub": "Actionable steps to close every gap, ordered from most severe (Missing) to lowest priority. Response targets assume adding respondents exclusively from that group.", "action_clean_title": "No corrective outreach needed for the benchmarked groups.", "action_clean_body": "Consider checking additional dimensions not yet listed in your population CSV (e.g. income, disability, language).", "prio_p1": "P1 · Critical", "prio_p2": "P2 · High", "prio_p3": "P3 · Data Fix", "rec_channel": "Recommended channel:", "add_col_lbl": "Add column to survey", "targeted_lbl": "targeted responses\u003cbr>to reach {pct:.0f}%", "missing_col_txt": "Missing column", "currently_txt": "Currently {s:.1f}% vs {t:.0f}% target ({g:+.1f} pp)", "export_title": "Exportable Audit Brief", "export_sub": "Attach this caveat summary whenever sharing findings with stakeholders or decision-makers.", "dl_txt": "Download Text (.txt)", "dl_md": "Download Markdown (.md)", "dl_csv": "Download Gap Data (.csv)", "preview_title": "Plain-text preview (blindspot_report.txt)", "c3d_iso": "Iso", "c3d_front": "Front", "c3d_top": "Top", "c3d_orbit": "Orbit", "c3d_hint": "Drag to rotate · Hover pillars", "c3d_share_axis": "Share of group (%)", "rule_online": ["No internet access", "People without reliable internet may be missing"], "rule_app": ["No smartphone", "People without smartphones may be missing"], "rule_english": ["Language barrier", "People who don't speak English may be missing"], "rule_phone": ["No phone access", "People without phones may be missing"], "rule_exclud": ["Explicit exclusion", "The notes state an exclusion"], "rule_not included": ["Explicit exclusion", "The notes state an exclusion"], "rule_only": ["Restricted sampling", "Sampling may be limited to certain groups"]}, "te": {"brand_sub": "ఆడిట్ వర్క్‌స్పేస్", "language_label": "భాష (Language)", "dataset_source": "డేటాసెట్ మూలం", "demo_data": "డెమో డేటా", "upload_csvs": "CSV అప్‌లోడ్", "upload_responses": "సర్వే స్పందనల CSV", "upload_pop": "జనాభా బెంచ్‌మార్క్ CSV", "upload_pop_help": "అవసరమైన కాలమ్స్: column, group, percent", "download_templates": "CSV టెంప్లేట్‌లను డౌన్‌లోడ్ చేయండి", "claim_section": "తనిఖీ చేయాల్సిన వాదన", "claim_placeholder": "ఉదా: 70% మంది కొత్త సేవకు మద్దతు ఇస్తున్నారు", "demo_finding": "70% మంది యాప్ ఆధారిత సేవకు మద్దతు ఇస్తున్నారు", "notes_section": "శాంప్లింగ్ విధానం నోట్స్", "notes_placeholder": "ప్రజలను ఎలా చేరుకున్నారు, ఏ భాష వాడారు, ఎవరిని వదిలేశారో రాయండి...", "sensitivity": "గుర్తింపు సున్నితత్వం", "cutoff_label": "తక్కువ ప్రాతినిధ్య పరిమితి (లక్ష్య శాతం %)", "cutoff_help": "తమ జనాభా శాతంలో ఈ పరిమితి కంటే తక్కువ ఉన్న గ్రూపులను 'తక్కువ ప్రాతినిధ్యం'గా చూపుతుంది. 0% ఎప్పుడూ 'లేరు'.", "sidebar_note_title": "ఇది ఎలా పనిచేస్తుంది:", "sidebar_note_body": "BlindSpot మీ శాంపిల్ శాతాన్ని జనాభా బెంచ్‌మార్క్‌తో పోల్చి, నోట్స్‌లో మినహాయింపు ఆధారాలను స్కాన్ చేస్తుంది. అంతా మీ డివైస్‌లోనే లోకల్‌గా నడుస్తుంది.", "subtitle": "మీ డేటాలో ఎవరు కనిపించడం లేదు?", "hero_subtitle": "నిర్ణయం ప్రకటించే ముందు ప్రాతినిధ్య ఆడిట్ & పక్షపాత తనిఖీ", "download_report": "రిపోర్ట్ డౌన్‌లోడ్", "upload_empty_title": "ప్రారంభించడానికి మీ సర్వే & జనాభా CSVలను అప్‌లోడ్ చేయండి", "upload_empty_sub": "ఎడమ సైడ్‌బార్ వాడండి, లేదా డెమో కోసం 'డెమో డేటా'కి మారండి.", "upload_resp_desc": "ఒక్కో స్పందనకు ఒక వరుస (ఉదా: age_group, area, smartphone).", "upload_pop_desc": "కాలమ్స్: column, group, percent (0 నుండి 100 వరకు లక్ష్య శాతం).", "err_cols": "జనాభా CSV లో `column`, `group`, `percent` కాలమ్స్ ఉండాలి మరియు స్పందనల CSV ఖాళీగా ఉండకూడదు.", "err_num": "జనాభా CSV లోని `percent` కాలమ్ విలువలు సంఖ్యలుగా ఉండాలి.", "err_read": "CSV ఫైళ్లను చదవడం సాధ్యం కాలేదు", "risk_critical": "అధిక ప్రమాదం", "risk_warning": "మధ్యస్థ ప్రమాదం", "risk_ok": "సమగ్ర ప్రాతినిధ్యం", "gaps_word": "లోపాలు", "hero_kicker": "ముఖ్య నిర్ధారణ · పరిధి: సర్వే చేసిన వారు మాత్రమే", "tag_demo": "నమూనా డెమో", "tag_upload": "అప్‌లోడ్ చేసిన డేటా", "no_claim": "ఇంకా వాదన నమోదు చేయలేదు", "verdict_hold": "ఈ ఫలితాన్ని అందరికీ వర్తింపజేసే ముందు ఆగండి:", "verdict_limit": "ఈ లోపాలను పూరించే వరకు ఈ ఫలితాన్ని సర్వే చేసిన {n} మందికి మాత్రమే పరిమితం చేయండి.", "verdict_missing": "{c} గ్రూప్(లు) పూర్తిగా లేవు", "verdict_under": "{c} గ్రూప్(లు) తక్కువ ప్రాతినిధ్యం కలిగి ఉన్నాయి", "verdict_nodata": "{c} గ్రూప్(ల)కు కాలమ్ డేటా లేదు", "verdict_notes": "{c} శాంప్లింగ్ నోట్స్ హెచ్చరికలు వచ్చాయి", "verdict_ok": "అన్ని {total} గ్రూపులు {pct}% ప్రాతినిధ్య పరిమితిని చేరుకున్నాయి. అయినా జాబితాలో లేని గ్రూపులను కూడా తనిఖీ చేయండి.", "kpi_coverage": "కవరేజ్ స్కోర్", "kpi_coverage_sub": "{total} లో {ok} గ్రూపులకు సరైన ప్రాతినిధ్యం", "kpi_responses": "తనిఖీ చేసిన స్పందనలు", "kpi_responses_sub": "{dims} జనాభా విభాగాలలో", "kpi_gaps": "గుర్తించిన లోపాలు", "kpi_gaps_none": "పరిమితి కంటే తక్కువ గ్రూపులు లేవు", "kpi_notes": "నోట్స్ హెచ్చరికలు", "kpi_notes_sub": "{lines} నోట్స్ వరుసలలో గుర్తించారు", "tab_overview": "అవలోకనం & లోపాలు", "tab_notes": "నోట్స్ విశ్లేషణ ({c})", "tab_action": "కార్యాచరణ ప్రణాళిక ({c})", "tab_export": "రిపోర్ట్ & ఎక్స్‌పోర్ట్", "all_dims": "అన్ని విభాగాలు", "view_3d": "3D పిల్లర్స్", "view_dumbbell": "గ్యాప్ డంబ్‌బెల్", "view_bars": "పోలిక బార్స్", "chart_title": "శాంపిల్ vs జనాభా బెంచ్‌మార్క్", "no_plot_data": "ఈ ఫిల్టర్‌కు సరిపోలే డేటా అందుబాటులో లేదు.", "legend_target": "జనాభా లక్ష్యం", "legend_sample": "మీ శాంపిల్", "legend_missing": "లేరు (0%)", "legend_under": "తక్కువ ప్రాతినిధ్యం", "legend_low": "తక్కువ", "legend_ok": "సరిగ్గా ఉంది", "who_missing": "ఎవరు కనిపించడం లేదు?", "no_gaps_title": "ఈ వీక్షణలో లోపాలు లేవు.", "no_gaps_body": "జాబితాలోని అన్ని గ్రూపులు ప్రస్తుత పరిమితిని చేరుకున్నాయి. బెంచ్‌మార్క్‌లో లేని గ్రూపులను కూడా పరిశీలించండి.", "col_missing_note": "స్పందనల CSV లో ఈ కాలమ్ లేదు.", "lbl_target": "లక్ష్యం", "lbl_sample": "శాంపిల్", "lbl_gap": "తేడా", "lbl_of_responses": "{n} లో {c} స్పందనలు", "full_table_title": "పూర్తి ప్రాతినిధ్య పట్టిక", "col_dim": "విభాగం", "col_group": "గ్రూప్", "col_target": "లక్ష్యం %", "col_sample": "శాంపిల్ %", "col_gap": "తేడా (pp)", "col_count": "స్పందనలు", "col_status": "స్థితి", "status_Missing": "లేరు", "status_Underrepresented": "తక్కువ", "status_OK": "సరిగ్గా ఉంది", "status_No data": "డేటా లేదు", "notes_title": "శాంప్లింగ్ నోట్స్‌లో పక్షపాత ఆధారాలు", "notes_sub": "ప్రతి వరుసలో సరిపోలిన కీవర్డ్‌లను హైలైట్ చేసి, ఒకే చోట చూపుతున్నాము.", "notes_empty": "శాంప్లింగ్ నోట్స్ ఇవ్వలేదు. సైడ్‌బార్‌లో నోట్స్ జోడించి తనిఖీ చేయండి.", "notes_clean_title": "నోట్స్‌లో ఎలాంటి పక్షపాత కీవర్డ్‌లు కనిపించలేదు.", "notes_clean_body": "కీవర్డ్ స్కాన్ సూక్ష్మ మినహాయింపులను మిస్ చేయవచ్చు. దయచేసి స్వయంగా చదివి నిర్ధారించండి.", "source_note_line": "మూల నోట్ వరుస", "sev_critical": "మినహాయింపు ఉంది", "sev_high": "అందుబాటు ప్రమాదం", "sev_medium": "పరిధి పరిమితి", "action_title": "ప్రాధాన్యతా అవుట్‌రీచ్ ప్రణాళిక", "action_sub": "ప్రతి లోపాన్ని పూరించడానికి అవసరమైన చర్యలు (అత్యంత తీవ్రమైన 'లేరు' నుండి మొదలుపెట్టి). అదనపు సంఖ్య ఆ గ్రూప్ నుండి మాత్రమే కొత్త స్పందనలను జోడిస్తే అంచనా.", "action_clean_title": "ఈ గ్రూపులకు ప్రత్యేక అవుట్‌రీచ్ అవసరం లేదు.", "action_clean_body": "బెంచ్‌మార్క్‌లో లేని ఇతర అంశాలను (ఆదాయం, భాష, దివ్యాంగులు) కూడా తనిఖీ చేయండి.", "prio_p1": "P1 · అత్యవసరం", "prio_p2": "P2 · అధికం", "prio_p3": "P3 · డేటా సవరణ", "rec_channel": "సూచించిన మార్గం:", "add_col_lbl": "సర్వేలో కాలమ్ చేర్చండి", "targeted_lbl": "లక్ష్య స్పందనలు\u003cbr>{pct:.0f}% చేరుకోవడానికి", "missing_col_txt": "కాలమ్ లేదు", "currently_txt": "ప్రస్తుతం {s:.1f}% · లక్ష్యం {t:.0f}% ({g:+.1f} pp)", "export_title": "డౌన్‌లోడ్ చేయదగిన ఆడిట్ నివేదిక", "export_sub": "నిర్ణయాధికారులతో ఫలితాలు పంచుకునేటప్పుడు ఈ జాగ్రత్త నివేదికను తప్పక జత చేయండి.", "dl_txt": "టెక్స్ట్ డౌన్‌లోడ్ (.txt)", "dl_md": "మార్క్‌డౌన్ డౌన్‌లోడ్ (.md)", "dl_csv": "గ్యాప్ డేటా డౌన్‌లోడ్ (.csv)", "preview_title": "ప్లెయిన్-టెక్స్ట్ ప్రివ్యూ (blindspot_report.txt)", "c3d_iso": "ఐసో", "c3d_front": "ముందు", "c3d_top": "పై నుండి", "c3d_orbit": "ఆర్బిట్", "c3d_hint": "తిప్పడానికి డ్రాగ్ చేయండి · వివరాలకు హోవర్", "c3d_share_axis": "గ్రూప్ శాతం (%)", "rule_online": ["ఇంటర్నెట్ లేదు", "ఇంటర్నెట్ లేని వారు మిస్ అయి ఉండవచ్చు"], "rule_app": ["స్మార్ట్‌ఫోన్ లేదు", "స్మార్ట్‌ఫోన్ లేని వారు మిస్ అయి ఉండవచ్చు"], "rule_english": ["భాషా అడ్డంకి", "ఇంగ్లీష్ రాని వారు మిస్ అయి ఉండవచ్చు"], "rule_phone": ["ఫోన్ లేదు", "ఫోన్ లేని వారు మిస్ అయి ఉండవచ్చు"], "rule_exclud": ["స్పష్టమైన మినహాయింపు", "నోట్స్‌లో స్పష్టమైన మినహాయింపు ఉంది"], "rule_not included": ["స్పష్టమైన మినహాయింపు", "నోట్స్‌లో స్పష్టమైన మినహాయింపు ఉంది"], "rule_only": ["పరిమిత శాంప్లింగ్", "సర్వే కొందరికే పరిమితమై ఉండవచ్చు"]}, "hi": {"brand_sub": "ऑडिट वर्कस्पेस", "language_label": "भाषा (Language)", "dataset_source": "डेटासेट स्रोत", "demo_data": "डेमो डेटा", "upload_csvs": "CSV अपलोड", "upload_responses": "सर्वे प्रतिक्रिया CSV", "upload_pop": "जनसंख्या बेंचमार्क CSV", "upload_pop_help": "आवश्यक कॉलम: column, group, percent", "download_templates": "CSV टेम्पलेट डाउनलोड करें", "claim_section": "जाँचने योग्य दावा", "claim_placeholder": "उदा: 70% लोग नई सेवा का समर्थन करते हैं", "demo_finding": "70% लोग ऐप-आधारित सेवा का समर्थन करते हैं", "notes_section": "सैंपलिंग पद्धति नोट्स", "notes_placeholder": "बताएं कि लोगों तक कैसे पहुँचे, कौन सी भाषा थी और किसे बाहर रखा गया...", "sensitivity": "संवेदनशीलता सेटिंग", "cutoff_label": "कम प्रतिनिधित्व सीमा (लक्ष्य % का अंश)", "cutoff_help": "इस सीमा से कम समूहों को 'कम प्रतिनिधित्व' माना जाएगा। 0% हमेशा 'अनुपस्थित' है।", "sidebar_note_title": "यह कैसे काम करता है:", "sidebar_note_body": "BlindSpot आपके सैंपल की तुलना जनसंख्या बेंचमार्क से करता है और नोट्स में बहिष्करण के संकेत खोजता है। सब कुछ स्थानीय रूप से चलता है।", "subtitle": "आपके डेटा से कौन गायब है?", "hero_subtitle": "दावा प्रकाशित करने से पहले प्रतिनिधित्व ऑडिट और पक्षपात जाँच", "download_report": "रिपोर्ट डाउनलोड", "upload_empty_title": "शुरू करने के लिए अपना सर्वे और जनसंख्या CSV अपलोड करें", "upload_empty_sub": "बाएँ साइडबार का उपयोग करें या 'डेमो डेटा' चुनें।", "upload_resp_desc": "प्रति उत्तरदाता एक पंक्ति (उदा: age_group, area, smartphone)।", "upload_pop_desc": "कॉलम: column, group, percent (0 से 100 तक लक्ष्य प्रतिशत)।", "err_cols": "जनसंख्या CSV में `column`, `group`, `percent` कॉलम होने चाहिए और प्रतिक्रिया CSV खाली नहीं होनी चाहिए।", "err_num": "जनसंख्या CSV के `percent` कॉलम में वैध संख्याएँ होनी चाहिए।", "err_read": "CSV फ़ाइलें पढ़ी नहीं जा सकीं", "risk_critical": "गंभीर जोखिम", "risk_warning": "मध्यम जोखिम", "risk_ok": "संतुलित नमूना", "gaps_word": "कमियाँ", "hero_kicker": "मुख्य निष्कर्ष · दायरा: केवल सर्वेक्षित उत्तरदाता", "tag_demo": "सिंथेटिक डेमो", "tag_upload": "अपलोड डेटा", "no_claim": "अभी कोई दावा दर्ज नहीं किया गया", "verdict_hold": "इसे पूरे समुदाय पर लागू करने से पहले रुकें:", "verdict_limit": "कमियाँ दूर होने तक इसे केवल सर्वे किए गए {n} लोगों तक सीमित रखें।", "verdict_missing": "{c} समूह पूरी तरह अनुपस्थित", "verdict_under": "{c} समूह कम प्रतिनिधित्व वाले", "verdict_nodata": "{c} समूहों का कॉलम डेटा नहीं", "verdict_notes": "{c} सैंपलिंग नोट चेतावनी मिली", "verdict_ok": "सभी {total} समूह {pct}% सीमा को पूरा करते हैं और कोई कीवर्ड चेतावनी नहीं मिली।", "kpi_coverage": "कवरेज स्कोर", "kpi_coverage_sub": "{total} में से {ok} समूह पर्याप्त", "kpi_responses": "ऑडिट प्रतिक्रियाएँ", "kpi_responses_sub": "{dims} जनसांख्यिकीय आयामों में", "kpi_gaps": "समूह कमियाँ", "kpi_gaps_none": "सीमा से नीचे कोई समूह नहीं", "kpi_notes": "नोट्स चेतावनियाँ", "kpi_notes_sub": "{lines} चिह्नित पंक्तियों में", "tab_overview": "सारांश व कमियाँ", "tab_notes": "सैंपलिंग नोट्स ({c})", "tab_action": "कार्य योजना ({c})", "tab_export": "रिपोर्ट व निर्यात", "all_dims": "सभी आयाम", "view_3d": "3D पिलर्स", "view_dumbbell": "गैप डंबबेल", "view_bars": "तुलना बार्स", "chart_title": "सैंपल बनाम जनसंख्या बेंचमार्क", "no_plot_data": "इस फ़िल्टर के लिए प्लॉट करने योग्य डेटा उपलब्ध नहीं है।", "legend_target": "जनसंख्या लक्ष्य", "legend_sample": "आपका सैंपल", "legend_missing": "अनुपस्थित (0%)", "legend_under": "कम प्रतिनिधित्व", "legend_low": "कम", "legend_ok": "ठीक", "who_missing": "कौन गायब है?", "no_gaps_title": "इस दृश्य में कोई कमी नहीं।", "no_gaps_body": "सूचीबद्ध सभी समूह वर्तमान सीमा को पूरा करते हैं। बेंचमार्क में छूटे समूहों की भी जाँच करें।", "col_missing_note": "प्रतिक्रिया CSV में कॉलम नहीं मिला।", "lbl_target": "लक्ष्य", "lbl_sample": "सैंपल", "lbl_gap": "अंतर", "lbl_of_responses": "{n} में से {c} प्रतिक्रियाएँ", "full_table_title": "पूर्ण प्रतिनिधित्व तालिका", "col_dim": "आयाम", "col_group": "समूह", "col_target": "लक्ष्य %", "col_sample": "सैंपल %", "col_gap": "अंतर (pp)", "col_count": "प्रतिक्रियाएँ", "col_status": "स्थिति", "status_Missing": "अनुपस्थित", "status_Underrepresented": "कम", "status_OK": "ठीक", "status_No data": "डेटा नहीं", "notes_title": "सैंपलिंग नोट्स में पक्षपात के संकेत", "notes_sub": "प्रत्येक पंक्ति के मेल खाने वाले शब्दों को हाइलाइट और समूहित किया गया है।", "notes_empty": "कोई सैंपलिंग नोट नहीं दिया गया। जाँच के लिए साइडबार में नोट्स जोड़ें।", "notes_clean_title": "नोट्स में कोई पक्षपात कीवर्ड नहीं मिला।", "notes_clean_body": "कीवर्ड स्कैन सूक्ष्म बहिष्करण छोड़ सकता है। कृपया नोट्स स्वयं पढ़ें।", "source_note_line": "स्रोत नोट पंक्ति", "sev_critical": "स्पष्ट बहिष्करण", "sev_high": "पहुँच जोखिम", "sev_medium": "दायरा सीमा", "action_title": "प्राथमिकता आउटरीच रोडमैप", "action_sub": "हर कमी को दूर करने के चरण (सबसे गंभीर से शुरू)। लक्षित संख्या केवल उसी समूह से नई प्रतिक्रियाएँ जोड़ने का अनुमान है।", "action_clean_title": "इन समूहों के लिए अतिरिक्त आउटरीच की आवश्यकता नहीं।", "action_clean_body": "बेंचमार्क से बाहर के आयामों (आय, भाषा, दिव्यांगता) की भी जाँच करें।", "prio_p1": "P1 · अति गंभीर", "prio_p2": "P2 · उच्च", "prio_p3": "P3 · डेटा सुधार", "rec_channel": "अनुशंसित माध्यम:", "add_col_lbl": "सर्वे में कॉलम जोड़ें", "targeted_lbl": "लक्षित प्रतिक्रियाएँ\u003cbr>{pct:.0f}% तक पहुँचने हेतु", "missing_col_txt": "कॉलम अनुपस्थित", "currently_txt": "वर्तमान {s:.1f}% · लक्ष्य {t:.0f}% ({g:+.1f} pp)", "export_title": "निर्यात योग्य ऑडिट रिपोर्ट", "export_sub": "निर्णयकर्ताओं से निष्कर्ष साझा करते समय इस चेतावनी सारांश को साथ भेजें।", "dl_txt": "टेक्स्ट डाउनलोड (.txt)", "dl_md": "मार्कडाउन डाउनलोड (.md)", "dl_csv": "गैप डेटा डाउनलोड (.csv)", "preview_title": "प्लेन-टेक्स्ट पूर्वावलोकन (blindspot_report.txt)", "c3d_iso": "आइसो", "c3d_front": "सामने", "c3d_top": "ऊपर", "c3d_orbit": "ऑर्बिट", "c3d_hint": "घुमाने के लिए ड्रैग करें · विवरण हेतु होवर", "c3d_share_axis": "समूह प्रतिशत (%)", "rule_online": ["इंटरनेट नहीं", "इंटरनेट बिना वाले लोग छूट सकते हैं"], "rule_app": ["स्मार्टफ़ोन नहीं", "स्मार्टफ़ोन बिना वाले लोग छूट सकते हैं"], "rule_english": ["भाषा बाधा", "अंग्रेज़ी न बोलने वाले लोग छूट सकते हैं"], "rule_phone": ["फ़ोन नहीं", "फ़ोन बिना वाले लोग छूट सकते हैं"], "rule_exclud": ["स्पष्ट बहिष्करण", "नोट्स में बहिष्करण बताया गया है"], "rule_not included": ["स्पष्ट बहिष्करण", "नोट्स में बहिष्करण बताया गया है"], "rule_only": ["सीमित सैंपलिंग", "सैंपलिंग कुछ समूहों तक सीमित हो सकती है"]}, "ta": {"brand_sub": "தணிக்கை பணியிடம்", "language_label": "மொழி (Language)", "dataset_source": "தரவு மூலம்", "demo_data": "மாதிரி தரவு", "upload_csvs": "CSV பதிவேற்று", "upload_responses": "கணக்கெடுப்பு பதில்கள் CSV", "upload_pop": "மக்கள்தொகை அளவுகோல் CSV", "upload_pop_help": "தேவையான நெடுவரிசைகள்: column, group, percent", "download_templates": "CSV மாதிரிகளைப் பதிவிறக்கவும்", "claim_section": "தணிக்கை செய்ய வேண்டிய கருத்து", "claim_placeholder": "எ.கா: 70% பேர் புதிய சேவையை ஆதரிக்கின்றனர்", "demo_finding": "70% பேர் ஆப் அடிப்படையிலான சேவையை ஆதரிக்கின்றனர்", "notes_section": "மாதிரி சேகரிப்பு குறிப்புகள்", "notes_placeholder": "பதில்களை எவ்வாறு சேகரித்தீர்கள், எந்த மொழி, யார் விலக்கப்பட்டார்கள் என எழுதுங்கள்...", "sensitivity": "கண்டறிதல் உணர்திறன்", "cutoff_label": "குறைந்த பிரதிநிதித்துவ வரம்பு (இலக்கு %)", "cutoff_help": "இந்த வரம்பிற்கு கீழ் உள்ள குழுக்கள் குறைந்த பிரதிநிதித்துவம் எனக் குறிக்கப்படும்.", "sidebar_note_title": "இது எவ்வாறு செயல்படுகிறது:", "sidebar_note_body": "BlindSpot உங்கள் மாதிரி பங்கை மக்கள்தொகை அளவுகோலுடன் ஒப்பிட்டு குறிப்புகளில் விலக்கல்களைக் கண்டறிகிறது. அனைத்தும் உள்ளூரிலேயே இயங்கும்.", "subtitle": "உங்கள் தரவில் யார் விடுபட்டுள்ளனர்?", "hero_subtitle": "முடிவை அறிவிக்கும் முன் பிரதிநிதித்துவ தணிக்கை & சார்பு சோதனை", "download_report": "அறிக்கை பதிவிறக்கம்", "upload_empty_title": "தொடங்க உங்கள் CSV கோப்புகளைப் பதிவேற்றவும்", "upload_empty_sub": "இடது பக்கப்பட்டியைப் பயன்படுத்தவும் அல்லது 'மாதிரி தரவு'க்கு மாறவும்.", "upload_resp_desc": "ஒவ்வொரு பதிலுக்கும் ஒரு வரிசை (எ.கா: age_group, area, smartphone).", "upload_pop_desc": "நெடுவரிசைகள்: column, group, percent (0 முதல் 100 வரை).", "err_cols": "மக்கள்தொகை CSV இல் `column`, `group`, `percent` இருக்க வேண்டும்; பதில்கள் CSV காலியாக இருக்கக் கூடாது.", "err_num": "`percent` நெடுவரிசை மதிப்புகள் எண்களாக இருக்க வேண்டும்.", "err_read": "CSV கோப்புகளைப் படிக்க முடியவில்லை", "risk_critical": "கடுமையான ஆபத்து", "risk_warning": "மிதமான ஆபத்து", "risk_ok": "சமச்சீர் மாதிரி", "gaps_word": "குறைபாடுகள்", "hero_kicker": "முக்கிய முடிவு · வரம்பு: பங்கேற்றவர்கள் மட்டுமே", "tag_demo": "மாதிரி டெமோ", "tag_upload": "பதிவேற்றிய தரவு", "no_claim": "இன்னும் கருத்து உள்ளிடப்படவில்லை", "verdict_hold": "இதை முழு சமூகத்திற்கும் பொருத்துவதற்கு முன் நிறுத்துங்கள்:", "verdict_limit": "குறைபாடுகள் நீங்கும் வரை இதை {n} பதிலளிப்பாளர்களுக்கு மட்டுமே வரம்பிடவும்.", "verdict_missing": "{c} குழு(க்கள்) முற்றிலும் இல்லை", "verdict_under": "{c} குழு(க்கள்) குறைந்த பிரதிநிதித்துவம்", "verdict_nodata": "{c} குழு(க்களுக்கு) தரவு இல்லை", "verdict_notes": "{c} குறிப்பு எச்சரிக்கைகள்", "verdict_ok": "அனைத்து {total} குழுக்களும் {pct}% வரம்பை பூர்த்தி செய்கின்றன.", "kpi_coverage": "கவரேஜ் மதிப்பெண்", "kpi_coverage_sub": "{total} இல் {ok} குழுக்கள் போதுமானவை", "kpi_responses": "தணிக்கை பதில்கள்", "kpi_responses_sub": "{dims} பிரிவுகளில்", "kpi_gaps": "கண்டறியப்பட்ட இடைவெளிகள்", "kpi_gaps_none": "குறைபாடுகள் இல்லை", "kpi_notes": "குறிப்பு எச்சரிக்கைகள்", "kpi_notes_sub": "{lines} வரிகளில் கண்டறியப்பட்டது", "tab_overview": "கண்ணோட்டம் & இடைவெளிகள்", "tab_notes": "குறிப்புகள் ({c})", "tab_action": "செயல் திட்டம் ({c})", "tab_export": "அறிக்கை & ஏற்றுமதி", "all_dims": "அனைத்து பிரிவுகள்", "view_3d": "3D தூண்கள்", "view_dumbbell": "இடைவெளி டம்ப்பெல்", "view_bars": "ஒப்பீட்டு பட்டைகள்", "chart_title": "மாதிரி vs மக்கள்தொகை அளவுகோல்", "no_plot_data": "இந்த வடிகட்டிக்கு தரவு இல்லை.", "legend_target": "இலக்கு %", "legend_sample": "உங்கள் மாதிரி", "legend_missing": "இல்லை (0%)", "legend_under": "குறைவு", "legend_low": "குறைவு", "legend_ok": "சரி", "who_missing": "யார் விடுபட்டுள்ளனர்?", "no_gaps_title": "இந்தக் காட்சியில் குறைபாடுகள் இல்லை.", "no_gaps_body": "பட்டியலிலுள்ள அனைத்து குழுக்களும் வரம்பை பூர்த்தி செய்கின்றன.", "col_missing_note": "பதில்கள் CSV இல் நெடுவரிசை இல்லை.", "lbl_target": "இலக்கு", "lbl_sample": "மாதிரி", "lbl_gap": "இடைவெளி", "lbl_of_responses": "{n} இல் {c} பதில்கள்", "full_table_title": "முழு பிரதிநிதித்துவ அட்டவணை", "col_dim": "பிரிவு", "col_group": "குழு", "col_target": "இலக்கு %", "col_sample": "மாதிரி %", "col_gap": "வேறுபாடு (pp)", "col_count": "பதில்கள்", "col_status": "நிலை", "status_Missing": "இல்லை", "status_Underrepresented": "குறைவு", "status_OK": "சரி", "status_No data": "தரவு இல்லை", "notes_title": "குறிப்புகளில் சார்பு தடயங்கள்", "notes_sub": "ஒவ்வொரு வரியிலும் பொருந்தும் சொற்கள் தனித்துக் காட்டப்படுகின்றன.", "notes_empty": "குறிப்புகள் இல்லை. பக்கப்பட்டியில் குறிப்புகளைச் சேர்க்கவும்.", "notes_clean_title": "எந்த சார்பு சொல்லும் கண்டறியப்படவில்லை.", "notes_clean_body": "குறிப்புகளை நேரில் படித்து உறுதிப்படுத்தவும்.", "source_note_line": "மூல வரி", "sev_critical": "விலக்கம் உள்ளது", "sev_high": "அணுகல் ஆபத்து", "sev_medium": "வரம்பு கட்டுப்பாடு", "action_title": "முன்னுரிமை அணுகல் திட்டம்", "action_sub": "ஒவ்வொரு இடைவெளியையும் நிரப்பும் நடவடிக்கைகள்.", "action_clean_title": "கூடுதல் அணுகல் தேவையில்லை.", "action_clean_body": "பட்டியலில் இல்லாத பிரிவுகளையும் சரிபார்க்கவும்.", "prio_p1": "P1 · அவசரம்", "prio_p2": "P2 · முக்கியம்", "prio_p3": "P3 · தரவு திருத்தம்", "rec_channel": "பரிந்துரைக்கப்பட்ட வழி:", "add_col_lbl": "நெடுவரிசையைச் சேர்க்கவும்", "targeted_lbl": "இலக்கு பதில்கள்\u003cbr>{pct:.0f}% அடைய", "missing_col_txt": "நெடுவரிசை இல்லை", "currently_txt": "தற்போது {s:.1f}% · இலக்கு {t:.0f}% ({g:+.1f} pp)", "export_title": "ஏற்றுமதி செய்யக்கூடிய அறிக்கை", "export_sub": "முடிவுகளைப் பகிரும்போது இந்த எச்சரிக்கை சுருக்கத்தையும் இணைக்கவும்.", "dl_txt": "உரை பதிவிறக்கம் (.txt)", "dl_md": "மார்க்டவுன் பதிவிறக்கம் (.md)", "dl_csv": "தரவு பதிவிறக்கம் (.csv)", "preview_title": "உரை முன்னோட்டம் (blindspot_report.txt)", "c3d_iso": "ஐசோ", "c3d_front": "முன்", "c3d_top": "மேல்", "c3d_orbit": "சுழற்சி", "c3d_hint": "சுழற்ற இழுக்கவும் · விவரங்களுக்கு ஹோவர்", "c3d_share_axis": "குழு பங்கு (%)", "rule_online": ["இணையம் இல்லை", "இணைய வசதி இல்லாதவர்கள் விடுபடலாம்"], "rule_app": ["ஸ்மார்ட்போன் இல்லை", "ஸ்மார்ட்போன் இல்லாதவர்கள் விடுபடலாம்"], "rule_english": ["மொழி தடை", "ஆங்கிலம் தெரியாதவர்கள் விடுபடலாம்"], "rule_phone": ["தொலைபேசி இல்லை", "தொலைபேசி இல்லாதவர்கள் விடுபடலாம்"], "rule_exclud": ["வெளிப்படை விலக்கம்", "குறிப்பில் விலக்கம் குறிப்பிடப்பட்டுள்ளது"], "rule_not included": ["வெளிப்படை விலக்கம்", "குறிப்பில் விலக்கம் குறிப்பிடப்பட்டுள்ளது"], "rule_only": ["வரம்பிடப்பட்ட சேகரிப்பு", "சில குழுக்களுக்கு மட்டுமே வரம்பிடப்பட்டிருக்கலாம்"]}, "kn": {"brand_sub": "ಆಡಿಟ್ ಕಾರ್ಯಕ್ಷೇತ್ರ", "language_label": "ಭಾಷೆ (Language)", "dataset_source": "ಡೇಟಾಸೆಟ್ ಮೂಲ", "demo_data": "ಡೆಮೊ ಡೇಟಾ", "upload_csvs": "CSV ಅಪ್‌ಲೋಡ್", "upload_responses": "ಸಮೀಕ್ಷೆ ಪ್ರತಿಕ್ರಿಯೆ CSV", "upload_pop": "ಜನಸಂಖ್ಯೆ ಬೆಂಚ್‌ಮಾರ್ಕ್ CSV", "upload_pop_help": "ಅಗತ್ಯ ಕಾಲಮ್‌ಗಳು: column, group, percent", "download_templates": "CSV ಟೆಂಪ್ಲೇಟ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ", "claim_section": "ಪರಿಶೀಲಿಸಬೇಕಾದ ಹೇಳಿಕೆ", "claim_placeholder": "ಉದಾ: 70% ಜನರು ಹೊಸ ಸೇವೆಯನ್ನು ಬೆಂಬಲಿಸುತ್ತಾರೆ", "demo_finding": "70% ಜನರು ಆ್ಯಪ್ ಆಧಾರಿತ ಸೇವೆಯನ್ನು ಬೆಂಬಲಿಸುತ್ತಾರೆ", "notes_section": "ಸ್ಯಾಂಪ್ಲಿಂಗ್ ವಿಧಾನ ಟಿಪ್ಪಣಿಗಳು", "notes_placeholder": "ಜನರನ್ನು ಹೇಗೆ ತಲುಪಲಾಯಿತು, ಭಾಷೆ ಮತ್ತು ಯಾರನ್ನು ಹೊರಗಿಡಲಾಗಿದೆ ಎಂದು ಬರೆಯಿರಿ...", "sensitivity": "ಸೂಕ್ಷ್ಮತೆ ಸೆಟ್ಟಿಂಗ್", "cutoff_label": "ಕಡಿಮೆ ಪ್ರಾತಿನಿಧ್ಯ ಮಿತಿ (ಗುರಿ %)", "cutoff_help": "ಈ ಮಿತಿಗಿಂತ ಕಡಿಮೆ ಇರುವ ಗುಂಪುಗಳನ್ನು ಕಡಿಮೆ ಪ್ರಾತಿನಿಧ್ಯ ಎಂದು ಗುರುತಿಸಲಾಗುತ್ತದೆ.", "sidebar_note_title": "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ:", "sidebar_note_body": "BlindSpot ನಿಮ್ಮ ಸ್ಯಾಂಪಲ್ ಪಾಲನ್ನು ಜನಸಂಖ್ಯೆ ಬೆಂಚ್‌ಮಾರ್ಕ್‌ನೊಂದಿಗೆ ಹೋಲಿಸುತ್ತದೆ. ಎಲ್ಲವೂ ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಸ್ಥಳೀಯವಾಗಿ ನಡೆಯುತ್ತದೆ.", "subtitle": "ನಿಮ್ಮ ಡೇಟಾದಲ್ಲಿ ಯಾರು ಕಾಣುತ್ತಿಲ್ಲ?", "hero_subtitle": "ಹೇಳಿಕೆ ಪ್ರಕಟಿಸುವ ಮೊದಲು ಪ್ರಾತಿನಿಧ್ಯ ಆಡಿಟ್ ಮತ್ತು ಪಕ್ಷಪಾತ ಪರಿಶೀಲನೆ", "download_report": "ವರದಿ ಡೌನ್‌ಲೋಡ್", "upload_empty_title": "ಪ್ರಾರಂಭಿಸಲು ನಿಮ್ಮ CSV ಫೈಲ್‌ಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ", "upload_empty_sub": "ಎಡ ಸೈಡ್‌ಬಾರ್ ಬಳಸಿ ಅಥವಾ 'ಡೆಮೊ ಡೇಟಾ' ಆಯ್ಕೆಮಾಡಿ.", "upload_resp_desc": "ಪ್ರತಿ ಪ್ರತಿಕ್ರಿಯೆಗೆ ಒಂದು ಸಾಲು (ಉದಾ: age_group, area, smartphone).", "upload_pop_desc": "ಕಾಲಮ್‌ಗಳು: column, group, percent (0 ರಿಂದ 100).", "err_cols": "ಜನಸಂಖ್ಯೆ CSV ಯಲ್ಲಿ `column`, `group`, `percent` ಇರಬೇಕು; ಪ್ರತಿಕ್ರಿಯೆ CSV ಖಾಲಿಯಾಗಿರಬಾರದು.", "err_num": "`percent` ಮೌಲ್ಯಗಳು ಸಂಖ್ಯೆಗಳಾಗಿರಬೇಕು.", "err_read": "CSV ಫೈಲ್ ಓದಲಾಗಲಿಲ್ಲ", "risk_critical": "ಗಂಭೀರ ಅಪಾಯ", "risk_warning": "ಮಧ್ಯಮ ಅಪಾಯ", "risk_ok": "ಸಮತೋಲಿತ ಮಾದರಿ", "gaps_word": "ಕೊರತೆಗಳು", "hero_kicker": "ಮುಖ್ಯ ತೀರ್ಮಾನ · ವ್ಯಾಪ್ತಿ: ಸಮೀಕ್ಷಿತರು ಮಾತ್ರ", "tag_demo": "ಮಾದರಿ ಡೆಮೊ", "tag_upload": "ಅಪ್‌ಲೋಡ್ ಡೇಟಾ", "no_claim": "ಇನ್ನೂ ಹೇಳಿಕೆ ನಮೂದಿಸಿಲ್ಲ", "verdict_hold": "ಇದನ್ನು ಇಡೀ ಸಮುದಾಯಕ್ಕೆ ಅನ್ವಯಿಸುವ ಮೊದಲು ನಿಲ್ಲಿ:", "verdict_limit": "ಕೊರತೆ ತುಂಬುವವರೆಗೆ ಇದನ್ನು {n} ಪ್ರತಿಕ್ರಿಯೆದಾರರಿಗೆ ಮಾತ್ರ ಸೀಮಿತಗೊಳಿಸಿ.", "verdict_missing": "{c} ಗುಂಪು(ಗಳು) ಸಂಪೂರ್ಣವಾಗಿ ಇಲ್ಲ", "verdict_under": "{c} ಗುಂಪು(ಗಳು) ಕಡಿಮೆ ಪ್ರಾತಿನಿಧ್ಯ", "verdict_nodata": "{c} ಗುಂಪು(ಗಳಿಗೆ) ಡೇಟಾ ಇಲ್ಲ", "verdict_notes": "{c} ಟಿಪ್ಪಣಿ ಎಚ್ಚರಿಕೆಗಳು", "verdict_ok": "ಎಲ್ಲಾ {total} ಗುಂಪುಗಳು {pct}% ಮಿತಿಯನ್ನು ಪೂರೈಸಿವೆ.", "kpi_coverage": "ಕವರೇಜ್ ಸ್ಕೋರ್", "kpi_coverage_sub": "{total} ರಲ್ಲಿ {ok} ಗುಂಪುಗಳು ಸಮರ್ಪಕ", "kpi_responses": "ಪರಿಶೀಲಿಸಿದ ಪ್ರತಿಕ್ರಿಯೆಗಳು", "kpi_responses_sub": "{dims} ವಿಭಾಗಗಳಲ್ಲಿ", "kpi_gaps": "ಪತ್ತೆಯಾದ ಕೊರತೆಗಳು", "kpi_gaps_none": "ಕೊರತೆಗಳಿಲ್ಲ", "kpi_notes": "ಟಿಪ್ಪಣಿ ಎಚ್ಚರಿಕೆಗಳು", "kpi_notes_sub": "{lines} ಸಾಲುಗಳಲ್ಲಿ ಪತ್ತೆಯಾಗಿದೆ", "tab_overview": "ಅವಲೋಕನ & ಕೊರತೆಗಳು", "tab_notes": "ಟಿಪ್ಪಣಿಗಳು ({c})", "tab_action": "ಕ್ರಿಯಾ ಯೋಜನೆ ({c})", "tab_export": "ವರದಿ & ರಫ್ತು", "all_dims": "ಎಲ್ಲಾ ವಿಭಾಗಗಳು", "view_3d": "3D ಪಿಲ್ಲರ್ಸ್", "view_dumbbell": "ಗ್ಯಾಪ್ ಡಂಬ್‌ಬೆಲ್", "view_bars": "ಹೋಲಿಕೆ ಬಾರ್ಸ್", "chart_title": "ಸ್ಯಾಂಪಲ್ vs ಜನಸಂಖ್ಯೆ ಬೆಂಚ್‌ಮಾರ್ಕ್", "no_plot_data": "ಈ ಫಿಲ್ಟರ್‌ಗೆ ಡೇಟಾ ಲಭ್ಯವಿಲ್ಲ.", "legend_target": "ಗುರಿ %", "legend_sample": "ನಿಮ್ಮ ಸ್ಯಾಂಪಲ್", "legend_missing": "ಇಲ್ಲ (0%)", "legend_under": "ಕಡಿಮೆ", "legend_low": "ಕಡಿಮೆ", "legend_ok": "ಸರಿ", "who_missing": "ಯಾರು ಕಾಣುತ್ತಿಲ್ಲ?", "no_gaps_title": "ಈ ನೋಟದಲ್ಲಿ ಕೊರತೆಗಳಿಲ್ಲ.", "no_gaps_body": "ಪಟ್ಟಿ ಮಾಡಿದ ಎಲ್ಲಾ ಗುಂಪುಗಳು ಮಿತಿಯನ್ನು ಪೂರೈಸಿವೆ.", "col_missing_note": "ಪ್ರತಿಕ್ರಿಯೆ CSV ಯಲ್ಲಿ ಕಾಲಮ್ ಇಲ್ಲ.", "lbl_target": "ಗುರಿ", "lbl_sample": "ಸ್ಯಾಂಪಲ್", "lbl_gap": "ವ್ಯತ್ಯಾಸ", "lbl_of_responses": "{n} ರಲ್ಲಿ {c} ಪ್ರತಿಕ್ರಿಯೆಗಳು", "full_table_title": "ಪೂರ್ಣ ಪ್ರಾತಿನಿಧ್ಯ ಕೋಷ್ಟಕ", "col_dim": "ವಿಭಾಗ", "col_group": "ಗುಂಪು", "col_target": "ಗುರಿ %", "col_sample": "ಸ್ಯಾಂಪಲ್ %", "col_gap": "ವ್ಯತ್ಯಾಸ (pp)", "col_count": "ಪ್ರತಿಕ್ರಿಯೆಗಳು", "col_status": "ಸ್ಥಿತಿ", "status_Missing": "ಇಲ್ಲ", "status_Underrepresented": "ಕಡಿಮೆ", "status_OK": "ಸರಿ", "status_No data": "ಡೇಟಾ ಇಲ್ಲ", "notes_title": "ಟಿಪ್ಪಣಿಗಳಲ್ಲಿ ಪಕ್ಷಪಾತ ಸುಳಿವುಗಳು", "notes_sub": "ಹೊಂದಾಣಿಕೆಯಾದ ಪದಗಳನ್ನು ಹೈಲೈಟ್ ಮಾಡಿ ಗುಂಪು ಮಾಡಲಾಗಿದೆ.", "notes_empty": "ಟಿಪ್ಪಣಿಗಳಿಲ್ಲ. ಸೈಡ್‌ಬಾರ್‌ನಲ್ಲಿ ಸೇರಿಸಿ.", "notes_clean_title": "ಪಕ್ಷಪಾತ ಪದಗಳು ಪತ್ತೆಯಾಗಲಿಲ್ಲ.", "notes_clean_body": "ದಯವಿಟ್ಟು ಟಿಪ್ಪಣಿಗಳನ್ನು ಸ್ವತಃ ಪರಿಶೀಲಿಸಿ.", "source_note_line": "ಮೂಲ ಸಾಲು", "sev_critical": "ಹೊರಗಿಡುವಿಕೆ ಇದೆ", "sev_high": "ಪ್ರವೇಶ ಅಪಾಯ", "sev_medium": "ವ್ಯಾಪ್ತಿ ಮಿತಿ", "action_title": "ಆದ್ಯತಾ ಔಟ್‌ರೀಚ್ ಯೋಜನೆ", "action_sub": "ಪ್ರತಿ ಕೊರತೆ ತುಂಬಲು ಸೂಚಿತ ಕ್ರಮಗಳು.", "action_clean_title": "ಹೆಚ್ಚುವರಿ ಔಟ್‌ರೀಚ್ ಅಗತ್ಯವಿಲ್ಲ.", "action_clean_body": "ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲದ ವಿಭಾಗಗಳನ್ನೂ ಪರಿಶೀಲಿಸಿ.", "prio_p1": "P1 · ತುರ್ತು", "prio_p2": "P2 · ಹೆಚ್ಚಿನ", "prio_p3": "P3 · ಡೇಟಾ ತಿದ್ದುಪಡಿ", "rec_channel": "ಸೂಚಿಸಿದ ಮಾರ್ಗ:", "add_col_lbl": "ಸಮೀಕ್ಷೆಯಲ್ಲಿ ಕಾಲಮ್ ಸೇರಿಸಿ", "targeted_lbl": "ಗುರಿ ಪ್ರತಿಕ್ರಿಯೆಗಳು\u003cbr>{pct:.0f}% ತಲುಪಲು", "missing_col_txt": "ಕಾಲಮ್ ಇಲ್ಲ", "currently_txt": "ಪ್ರಸ್ತುತ {s:.1f}% · ಗುರಿ {t:.0f}% ({g:+.1f} pp)", "export_title": "ರಫ್ತು ಮಾಡಬಹುದಾದ ವರದಿ", "export_sub": "ಫಲಿತಾಂಶ ಹಂಚಿಕೊಳ್ಳುವಾಗ ಈ ಎಚ್ಚರಿಕೆ ಸಾರಾಂಶವನ್ನೂ ಸೇರಿಸಿ.", "dl_txt": "ಟೆಕ್ಸ್ಟ್ ಡೌನ್‌ಲೋಡ್ (.txt)", "dl_md": "ಮಾರ್ಕ್‌ಡೌನ್ ಡೌನ್‌ಲೋಡ್ (.md)", "dl_csv": "ಡೇಟಾ ಡೌನ್‌ಲೋಡ್ (.csv)", "preview_title": "ಪೂರ್ವವೀಕ್ಷಣೆ (blindspot_report.txt)", "c3d_iso": "ಐಸೊ", "c3d_front": "ಮುಂಭಾಗ", "c3d_top": "ಮೇಲೆ", "c3d_orbit": "ಆರ್ಬಿಟ್", "c3d_hint": "ತಿರುಗಿಸಲು ಡ್ರ್ಯಾಗ್ ಮಾಡಿ · ವಿವರಕ್ಕೆ ಹೋವರ್", "c3d_share_axis": "ಗುಂಪಿನ ಪಾಲು (%)", "rule_online": ["ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ", "ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದವರು ಬಿಟ್ಟುಹೋಗಿರಬಹುದು"], "rule_app": ["ಸ್ಮಾರ್ಟ್‌ಫೋನ್ ಇಲ್ಲ", "ಸ್ಮಾರ್ಟ್‌ಫೋನ್ ಇಲ್ಲದವರು ಬಿಟ್ಟುಹೋಗಿರಬಹುದು"], "rule_english": ["ಭಾಷಾ ತಡೆ", "ಇಂಗ್ಲಿಷ್ ಬಾರದವರು ಬಿಟ್ಟುಹೋಗಿರಬಹುದು"], "rule_phone": ["ಫೋನ್ ಇಲ್ಲ", "ಫೋನ್ ಇಲ್ಲದವರು ಬಿಟ್ಟುಹೋಗಿರಬಹುದು"], "rule_exclud": ["ಸ್ಪಷ್ಟ ಹೊರಗಿಡುವಿಕೆ", "ಟಿಪ್ಪಣಿಯಲ್ಲಿ ಹೊರಗಿಡುವಿಕೆ ಇದೆ"], "rule_not included": ["ಸ್ಪಷ್ಟ ಹೊರಗಿಡುವಿಕೆ", "ಟಿಪ್ಪಣಿಯಲ್ಲಿ ಹೊರಗಿಡುವಿಕೆ ಇದೆ"], "rule_only": ["ಸೀಮಿತ ಸ್ಯಾಂಪ್ಲಿಂಗ್", "ಕೆಲವು ಗುಂಪುಗಳಿಗೆ ಮಾತ್ರ ಸೀಮಿತವಾಗಿರಬಹುದು"]}}, "outreach": {"no_data": {"en": ["Instrument update", "Add a dedicated '{col}' question to the survey form and backfill responses where possible."], "te": ["సర్వే ఫారమ్ సవరణ", "సర్వేలో '{col}' ప్రశ్నను జోడించి, వీలైనంతవరకు స్పందనలను సేకరించండి."], "hi": ["सर्वे फ़ॉर्म सुधार", "सर्वे में '{col}' प्रश्न जोड़ें और जहाँ संभव हो प्रतिक्रियाएँ एकत्र करें।"], "ta": ["கணக்கெடுப்பு புதுப்பிப்பு", "கணக்கெடுப்பில் '{col}' கேள்வியைச் சேர்த்து பதில்களைச் சேகரிக்கவும்."], "kn": ["ಸಮೀಕ್ಷೆ ನವೀಕರಣ", "ಸಮೀಕ್ಷೆಯಲ್ಲಿ '{col}' ಪ್ರಶ್ನೆಯನ್ನು ಸೇರಿಸಿ ಪ್ರತಿಕ್ರಿಯೆ ಸಂಗ್ರಹಿಸಿ."]}, "smartphone_no": {"en": ["Offline & assisted channels", "Run paper forms, toll-free IVR/phone calls, or door-to-door tablet-assisted interviews via field volunteers."], "te": ["ఆఫ్‌లైన్ & సహాయక మార్గాలు", "పేపర్ ఫారాలు, టోల్-ఫ్రీ IVR/ఫోన్ కాల్స్, లేదా వాలంటీర్లతో ఇంటింటికీ వెళ్లి ముఖాముఖి ఇంటర్వ్యూలు నిర్వహించండి."], "hi": ["ऑफ़लाइन व सहायक माध्यम", "पेपर फ़ॉर्म, टोल-फ़्री IVR/फ़ोन कॉल या स्वयंसेवकों द्वारा घर-घर साक्षात्कार करें।"], "ta": ["ஆஃப்லைன் & உதவி வழிகள்", "காகித படிவங்கள், இலவச தொலைபேசி அல்லது தன்னார்வலர்கள் மூலம் நேரடி நேர்காணல் நடத்தவும்."], "kn": ["ಆಫ್‌ಲೈನ್ & ಸಹಾಯಕ ಮಾರ್ಗಗಳು", "ಕಾಗದದ ಫಾರ್ಮ್, ಉಚಿತ IVR/ಫೋನ್ ಕರೆ ಅಥವಾ ಸ್ವಯಂಸೇವಕರ ಮೂಲಕ ಮನೆ-ಮನೆಗೆ ಸಂದರ್ಶನ ನಡೆಸಿ."]}, "rural": {"en": ["Local community outreach", "Partner with village/panchayat coordinators and local volunteers for in-person interviews at markets and community centers."], "te": ["స్థానిక గ్రామ అవుట్‌రీచ్", "గ్రామ/పంచాయతీ సమన్వయకర్తలు మరియు స్థానిక వాలంటీర్లతో కలిసి సంతలు, కమ్యూనిటీ సెంటర్లలో ముఖాముఖి సర్వే చేయండి."], "hi": ["स्थानीय ग्रामीण आउटरीच", "ग्राम/पंचायत समन्वयकों और स्थानीय स्वयंसेवकों के साथ बाज़ारों और सामुदायिक केंद्रों पर साक्षात्कार करें।"], "ta": ["உள்ளூர் கிராமப்புற அணுகல்", "கிராம ஒருங்கிணைப்பாளர்கள் மற்றும் தன்னார்வலர்களுடன் சந்தைகளில் நேரடி நேர்காணல் நடத்தவும்."], "kn": ["ಸ್ಥಳೀಯ ಗ್ರಾಮೀಣ ಔಟ್‌ರೀಚ್", "ಗ್ರಾಮ/ಪಂಚಾಯಿತಿ ಸ್ವಯಂಸೇವಕರೊಂದಿಗೆ ಸಂತೆ ಮತ್ತು ಸಮುದಾಯ ಕೇಂದ್ರಗಳಲ್ಲಿ ನೇರ ಸಂದರ್ಶನ ನಡೆಸಿ."]}, "seniors": {"en": ["Accessible home visits", "Conduct unhurried verbal interviews in the local language via home visits or community halls; offer large-print materials."], "te": ["సులభ గృహ సందర్శనలు", "స్థానిక భాషలో నెమ్మదిగా, ఇంటింటికీ వెళ్లి లేదా కమ్యూనిటీ హాళ్లలో మౌఖಿಕ ఇంటర్వ్యూలు నిర్వహించండి; పెద్ద అక్షరాల ప్రతులను ఇవ్వండి."], "hi": ["सुलभ गृह भ्रमण", "स्थानीय भाषा में घर जाकर या सामुदायिक हॉल में सहज मौखिक साक्षात्कार लें; बड़े प्रिंट की सामग्री दें।"], "ta": ["எளிய இல்லச் சந்திப்பு", "உள்ளூர் மொழியில் வீடு தேடிச் சென்று வாய்மொழி நேர்காணல் நடத்தி பெரிய எழுத்துப் படிவங்களை வழங்கவும்."], "kn": ["ಸುಲಭ ಮನೆ ಭೇಟಿ", "ಸ್ಥಳೀಯ ಭಾಷೆಯಲ್ಲಿ ಮನೆಗೆ ಭೇಟಿ ನೀಡಿ ಮೌಖಿಕ ಸಂದರ್ಶನ ನಡೆಸಿ, ದೊಡ್ಡ ಅಕ್ಷರಗಳ ಪ್ರತಿಯನ್ನು ನೀಡಿ."]}, "language": {"en": ["Multilingual facilitation", "Translate survey materials into {grp} and train native-speaking enumerators."], "te": ["బహుభాషా సహాయం", "సర్వే పత్రాలను {grp} భాషలోకి అనువదించి, మాతృభాష మాట్లాడే సిబ్బందికి శిక్షణ ఇవ్వండి."], "hi": ["बहुभाषी सुविधा", "सर्वे सामग्री का {grp} में अनुवाद करें और स्थानीय भाषा बोलने वाले सर्वेक्षकों को प्रशिक्षित करें।"], "ta": ["பன்மொழி உதவி", "கணக்கெடுப்பை {grp} மொழியில் மொழிபெயர்த்து பயிற்சி பெற்றவர்களை ஈடுபடுத்தவும்."], "kn": ["ಬಹುಭಾಷಾ ಸೌಲಭ್ಯ", "ಸಮೀಕ್ಷೆಯನ್ನು {grp} ಭಾಷೆಗೆ ಅನುವಾದಿಸಿ ಸ್ಥಳೀಯ ಭಾಷಿಕ ಸಿಬ್ಬಂದಿಗೆ ತರಬೇತಿ ನೀಡಿ."]}, "default": {"en": ["Targeted community sampling", "Hold face-to-face interviews in the local language through trusted community volunteers reaching {col} = {grp}."], "te": ["లక్ష్యిత కమ్యూనిటీ సర్వే", "{col} = {grp} వర్గాన్ని చేరుకోవడానికి స్థానిక వాలంటీర్ల ద్వారా స్థానిక భాషలో ముఖాముఖి ఇంటర్వ్యూలు నిర్వహించండి."], "hi": ["लक्षित समुदाय सर्वेक्षण", "{col} = {grp} समूह तक पहुँचने हेतु विश्वसनीय स्वयंसेवकों द्वारा स्थानीय भाषा में प्रत्यक्ष साक्षात्कार लें।"], "ta": ["இலக்கு சமூக கணக்கெடுப்பு", "{col} = {grp} குழுவை அடைய நம்பகமான தன்னார்வலர்கள் மூலம் உள்ளூர் மொழியில் நேர்காணல் நடத்தவும்."], "kn": ["ಗುರಿ ಸಮುದಾಯ ಸಮೀಕ್ಷೆ", "{col} = {grp} ಗುಂಪನ್ನು ತಲುಪಲು ಸ್ಥಳೀಯ ಸ್ವಯಂಸೇವಕರ ಮೂಲಕ ನೇರ ಸಂದರ್ಶನ ನಡೆಸಿ."]}}};
+const NOTE_RULES = [
+  ['online', 'online', 'high'],
+  ['app', 'app', 'high'],
+  ['english', 'english', 'high'],
+  ['phone', 'phone', 'high'],
+  ['exclud', 'exclud', 'critical'],
+  ['not included', 'not included', 'critical'],
+  ['only', 'only', 'medium']
+];
+const POP_ALIASES = {
+  column: ['column','col','dimension','dim','variable','attribute','field','demographic'],
+  group: ['group','grp','category','value','segment','subgroup','label','class'],
+  percent: ['percent','percentage','pct','target','target_percent','target_pct','share','population_percent','%']
+};
 
-    const API_BASE = window.location.protocol === 'file:'
-      ? 'http://localhost:8000'
-      : window.location.origin;
+let state = {
+  lang: 'en',
+  source: 'demo',
+  scenario: 'digital_health',
+  ratio: 0.5,
+  dim: '__all__',
+  view: '3d',
+  uploadedResp: null,
+  uploadedPop: null,
+};
 
-    let timerInterval = null;
-
-    // helper to set status
-    function setStatus(type, message) {
-      statusBadge.className = 'status-pill';
-      if (type === 'analyzing') {
-        statusBadge.classList.add('analyzing');
-        statusBadge.textContent = message || 'Analyzing';
-      } else if (type === 'done') {
-        statusBadge.classList.add('done');
-        statusBadge.textContent = message || 'Complete';
-      } else if (type === 'error') {
-        statusBadge.classList.add('error');
-        statusBadge.textContent = message || 'Error';
-      } else {
-        statusBadge.classList.add('ready');
-        statusBadge.textContent = message || 'Ready';
-      }
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function tr(key, vars = {}) {
+  let v = (I18N.strings[state.lang] && I18N.strings[state.lang][key]) ?? I18N.strings.en[key] ?? key;
+  if (typeof v === 'string') {
+    for (const [k, val] of Object.entries(vars)) {
+      v = v.replaceAll('{' + k + '}', val)
+           .replaceAll('{' + k + ':.0f}', Number(val).toFixed(0))
+           .replaceAll('{' + k + ':.1f}', Number(val).toFixed(1))
+           .replaceAll('{' + k + ':+.1f}', (val>=0?'+':'')+Number(val).toFixed(1));
     }
+  }
+  return v;
+}
 
-    function setLoadingState(loading) {
-      analyzeBtn.disabled = loading;
-      analyzeBtnText.textContent = loading ? 'Analyzing...' : 'Analyze Resume';
+function parseCSV(text) {
+  const clean = text.replace(/^\uFEFF/, '').trim();
+  if (!clean) return { cols: [], rows: [] };
+  const lines = clean.split(/\r?\n/).filter(l => l.trim() !== '');
+  const first = lines[0];
+  const sep = (first.split(';').length > first.split(',').length) ? ';' : ',';
+  const splitLine = line => {
+    const out = []; let cur = ''; let inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === sep && !inQ) { out.push(cur.trim()); cur = ''; }
+      else cur += ch;
     }
+    out.push(cur.trim());
+    return out;
+  };
+  const cols = splitLine(lines[0]);
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = splitLine(lines[i]);
+    const obj = {};
+    cols.forEach((c, idx) => obj[c] = (vals[idx] ?? '').trim());
+    rows.push(obj);
+  }
+  return { cols, rows };
+}
 
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
+function normalizePop(parsed) {
+  const lowCols = parsed.cols.map(c => c.trim().toLowerCase());
+  const map = {};
+  for (const [canon, aliases] of Object.entries(POP_ALIASES)) {
+    const idx = lowCols.findIndex(c => aliases.includes(c));
+    if (idx >= 0) map[canon] = parsed.cols[idx];
+  }
+  if (!map.column || !map.group || !map.percent) return null;
+  return parsed.rows.map(r => ({
+    column: String(r[map.column] ?? '').trim(),
+    group: String(r[map.group] ?? '').trim(),
+    percent: parseFloat(r[map.percent])
+  })).filter(r => r.column && r.group && !Number.isNaN(r.percent));
+}
+
+function buildEqualPop(parsed) {
+  const out = [];
+  for (const col of parsed.cols) {
+    const vals = [...new Set(parsed.rows.map(r => (r[col] ?? '').trim()).filter(Boolean))].sort();
+    if (vals.length >= 2 && vals.length <= 12) {
+      const pct = Math.round((1000 / vals.length)) / 10;
+      vals.forEach(g => out.push({ column: col, group: g, percent: pct }));
     }
+  }
+  return out;
+}
 
-    // set output with styling
-    function setOutput(content, isError = false, isLoading = false) {
-      outputDiv.classList.remove('loading-state');
-      outputDiv.style.background = '#fafcff';
-      outputDiv.style.borderColor = '#e9eff6';
+function computeAudit() {
+  let resp = null, pop = null;
+  if (state.source === 'demo') {
+    const sc = SCENARIOS[state.scenario];
+    resp = parseCSV(sc.responses_csv);
+    pop = normalizePop(parseCSV(sc.population_csv));
+  } else {
+    resp = state.uploadedResp;
+    pop = state.uploadedPop;
+    if (resp && !pop && $('autoBench').checked) pop = buildEqualPop(resp);
+  }
+  if (!resp || !resp.rows.length || !pop || !pop.length) return null;
 
-      if (isLoading) {
-        outputDiv.classList.add('loading-state');
-        outputDiv.style.background = '#f4f9ff';
-        outputDiv.style.borderColor = '#c5d6f0';
-        outputDiv.textContent = content || 'Processing request...';
-        return;
+  const n = resp.rows.length;
+  const rank = { Missing: 0, Underrepresented: 1, 'No data': 2, OK: 3 };
+  const gaps = pop.map(p => {
+    const hasCol = resp.cols.includes(p.column);
+    if (!hasCol) return { ...p, label: p.column.replace(/_/g,' ') + ': ' + p.group, sample: null, count: 0, gap: null, status: 'No data' };
+    const count = resp.rows.filter(r => (r[p.column] ?? '').trim() === p.group).length;
+    const sample = Math.round(1000 * count / n) / 10;
+    const gap = Math.round(10 * (sample - p.percent)) / 10;
+    const status = sample === 0 ? 'Missing' : (sample < p.percent * state.ratio ? 'Underrepresented' : 'OK');
+    return { ...p, label: p.column.replace(/_/g,' ') + ': ' + p.group, sample, count, gap, status };
+  }).sort((a,b) => (rank[a.status]-rank[b.status]) || ((a.gap??999)-(b.gap??999)) || (b.percent-a.percent));
+
+  const notesText = $('notesInput').value || '';
+  const sevRank = { critical: 0, high: 1, medium: 2 };
+  const groupedNotes = [];
+  const flatNotes = [];
+  notesText.split(/\r?\n/).forEach(raw => {
+    const line = raw.trim(); if (!line) return;
+    const low = line.toLowerCase();
+    const matches = [];
+    NOTE_RULES.forEach(([key, rkey, sev]) => {
+      if (low.includes(key)) {
+        const pair = (I18N.strings[state.lang]['rule_'+rkey] || I18N.strings.en['rule_'+rkey]);
+        matches.push({ key, label: pair[0], msg: pair[1], sev });
+        flatNotes.push([line, pair[1]]);
       }
-
-      if (isError) {
-        outputDiv.style.background = '#fef6f6';
-        outputDiv.style.borderColor = '#f0d0d0';
-        outputDiv.textContent = content;
-        return;
-      }
-
-      // normal output
-      outputDiv.textContent = content;
+    });
+    if (matches.length) {
+      const topSev = matches.map(m => m.sev).sort((a,b) => sevRank[a]-sevRank[b])[0];
+      groupedNotes.push({ line, matches, sev: topSev });
     }
+  });
+  groupedNotes.sort((a,b) => sevRank[a.sev]-sevRank[b.sev]);
 
-    window.analyzeResume = async function() {
-      const role = roleInput.value.trim();
-      const resume = resumeInput.value.trim();
+  const okCount = gaps.filter(g => g.status === 'OK').length;
+  const missingCount = gaps.filter(g => g.status === 'Missing').length;
+  const underCount = gaps.filter(g => g.status === 'Underrepresented').length;
+  const noDataCount = gaps.filter(g => g.status === 'No data').length;
+  const score = Math.round(100 * okCount / gaps.length);
+  const tone = missingCount > 0 ? 'critical' : ((underCount > 0 || noDataCount > 0) ? 'warning' : 'ok');
 
-      // validation
-      if (!role || !resume) {
-        setOutput('Please fill in both the target role and resume content.', true);
-        setStatus('error');
-        return;
-      }
+  return { n, dims: [...new Set(gaps.map(g => g.column))], gaps, groupedNotes, flatNotes, okCount, missingCount, underCount, noDataCount, gapCount: gaps.length - okCount, score, tone };
+}
 
-      const startTime = Date.now();
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 90000);
+function pillHtml(status) {
+  const map = { Missing: ['pill-critical','#FB7185'], Underrepresented: ['pill-warning','#FBBF24'], OK: ['pill-ok','#2DD4BF'], 'No data': ['pill-neutral','#94A3B8'] };
+  const [cls, col] = map[status] || map['No data'];
+  return `<span class="pill ${cls}"><span class="dot" style="background:${col}"></span>${esc(tr('status_' + status))}</span>`;
+}
 
-      setLoadingState(true);
-      setOutput('Connecting to OpenRouter AI...', false, true);
-      setStatus('analyzing', 'Analyzing · 0s');
+function outreachFor(col, grp, status) {
+  const c = col.toLowerCase(), g = grp.toLowerCase();
+  let b = 'default';
+  if (status === 'No data') b = 'no_data';
+  else if (c.includes('smartphone') && ['no','false','0'].includes(g)) b = 'smartphone_no';
+  else if (c.includes('area') && g.includes('rural')) b = 'rural';
+  else if (c.includes('age') && (g.includes('60') || g.includes('65') || g.includes('senior'))) b = 'seniors';
+  else if (c.includes('language')) b = 'language';
+  const pair = I18N.outreach[b][state.lang] || I18N.outreach[b].en;
+  return [pair[0], pair[1].replaceAll('{col}', col).replaceAll('{grp}', grp)];
+}
 
-      stopTimer();
-      timerInterval = setInterval(() => {
-        const secs = Math.floor((Date.now() - startTime) / 1000);
-        setStatus('analyzing', `Analyzing · ${secs}s`);
-      }, 1000);
+function neededCount(count, n, targetPct) {
+  const p = targetPct / 100;
+  if (n <= 0 || p <= 0 || p >= 1) return null;
+  if (count / n >= p) return 0;
+  return Math.max(0, Math.ceil((p * n - count) / (1 - p)));
+}
 
-      try {
-        const response = await fetch(`${API_BASE}/analyze/stream`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ resume, role }),
-          signal: controller.signal
-        });
+function buildReportTxt(audit) {
+  const finding = $('findingInput').value.trim();
+  const bad = audit.gaps.filter(g => g.status !== 'OK');
+  const lines = [
+    `Finding: ${finding}`,
+    `Sample: ${audit.n} responses (findings apply only to these respondents)`,
+    '', 'Representation gaps:',
+    ...(bad.length ? bad.map(r => `- ${r.column}=${r.group}: target ${r.target}%, sample ${r.sample ?? '?'}% (${r.status})`) : ['- No gaps found in the listed groups (others may exist)']),
+    '', 'Sampling notes warnings:',
+    ...(audit.flatNotes.length ? audit.flatNotes.map(([l, m]) => `- ${m}: "${l}"`) : ['- No keywords matched; read the notes manually'])
+  ];
+  return lines.join('\n');
+}
 
-        // handle non-ok response
-        if (!response.ok) {
-          let errorMsg = `Server error (${response.status})`;
-          try {
-            const errData = await response.json();
-            if (errData && errData.error) errorMsg = errData.error;
-            else if (errData && errData.detail) errorMsg = errData.detail;
-            else if (errData && errData.message) errorMsg = errData.message;
-          } catch (_) {
-            // ignore
-          }
-          throw new Error(errorMsg);
-        }
+function downloadFile(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 
-        if (!response.body) {
-          const text = await response.text();
-          if (text.startsWith('[ERROR]')) {
-            throw new Error(text.replace(/^\[ERROR\]\s*/, ''));
-          }
-          setOutput(text.trim() || 'Analysis complete — no additional insights returned.');
-        } else {
-          const reader = response.body.getReader();
-          const decoder = new TextDecoder();
-          let fullText = '';
+let c3dData = [];
+let yaw = -0.46, pitch = 0.44, tYaw = -0.46, tPitch = 0.44, autoOrbit = true, dragging = false, lx = 0, ly = 0, px = -999, py = -999, hIdx = -1;
+const c3d = $('c3d'), ctx = c3d.getContext('2d'), st3d = $('stage3d'), tt3d = $('tt3d');
+let cw = 640, ch = 400, t0 = performance.now(), hitBoxes = [];
+const SPARKLES = Array.from({length:24}, (_,i)=>({x:((i*73)%100)/100,y:((i*41)%100)/100,r:1.1+(i%3)*0.7,spd:0.008+(i%5)*0.003,ph:i*1.37,col:i%3===0?'253,230,138':(i%3===1?'167,139,250':'94,234,212')}));
+const C3D_PAL = {
+  Missing: { top:'#FDA4AF', left:'#F43F5E', right:'#9F1239' },
+  Underrepresented: { top:'#FDE68A', left:'#F59E0B', right:'#B45309' },
+  OK: { top:'#5EEAD4', left:'#10B981', right:'#047857' },
+};
 
-          outputDiv.classList.remove('loading-state');
-          outputDiv.style.background = '#fafcff';
-          outputDiv.style.borderColor = '#e9eff6';
-
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            const chunk = decoder.decode(value, { stream: true });
-            fullText += chunk;
-            if (fullText.startsWith('[ERROR]')) {
-              throw new Error(fullText.replace(/^\[ERROR\]\s*/, ''));
-            }
-            outputDiv.textContent = fullText;
-            outputDiv.scrollTop = outputDiv.scrollHeight;
-          }
-
-          fullText += decoder.decode();
-          if (!fullText.trim()) {
-            setOutput('Analysis complete — no additional insights returned.');
-          }
-        }
-
-        const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
-        setStatus('done', `Complete · ${elapsed}s`);
-
-      } catch (err) {
-        console.error('Analysis error:', err);
-        let userMsg = 'Unable to connect to the analysis service. Please ensure the backend is running on http://localhost:8000.';
-        if (err.name === 'AbortError') {
-          userMsg = 'Request timed out after 90 seconds. The AI provider may be overloaded — please try again.';
-        } else if (err.message && err.message.includes('Failed to fetch')) {
-          userMsg = 'Backend server not reachable. Please start the server with: python app.py';
-        } else if (err.message) {
-          userMsg = err.message;
-        }
-        setOutput(userMsg, true);
-        setStatus('error', 'Error');
-      } finally {
-        clearTimeout(timeoutId);
-        stopTimer();
-        setLoadingState(false);
-      }
-    };
-
-    // on load: set default placeholder if empty
-    if (!outputDiv.textContent || outputDiv.textContent.trim() === '') {
-      outputDiv.textContent = 'Analysis results will be displayed here';
+function resize3d() {
+  const r = st3d.getBoundingClientRect();
+  cw = Math.max(240, r.width); ch = Math.max(240, r.height);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c3d.width = Math.round(cw * dpr); c3d.height = Math.round(ch * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function proj(x, y, z) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const rx = x * cy - z * sy, rz = x * sy + z * cy;
+  const ry = y * cp - rz * sp, rz2 = y * sp + rz * cp;
+  const sc = (Math.min(cw, ch) * 0.96) / (11.5 + rz2);
+  return { sx: cw * 0.5 + rx * sc, sy: ch * 0.68 - ry * sc, depth: rz2 };
+}
+function poly(pts, fill, stroke, lw=1) {
+  ctx.beginPath(); ctx.moveTo(pts[0].sx, pts[0].sy);
+  for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function boxFaces(cx, cz, hw, hd, h, pal, alpha, isGhost) {
+  const p = [proj(cx-hw,0,cz-hd),proj(cx+hw,0,cz-hd),proj(cx+hw,0,cz+hd),proj(cx-hw,0,cz+hd),proj(cx-hw,h,cz-hd),proj(cx+hw,h,cz-hd),proj(cx+hw,h,cz+hd),proj(cx-hw,h,cz+hd)];
+  return [
+    {idx:[4,5,6,7],fill:pal.top,kind:'top'},{idx:[3,2,6,7],fill:pal.left,kind:'f'},{idx:[2,1,5,6],fill:pal.right,kind:'r'},{idx:[1,0,4,5],fill:pal.right,kind:'b'},{idx:[0,3,7,4],fill:pal.left,kind:'l'}
+  ].map(d => {
+    const pts = d.idx.map(i=>p[i]);
+    return { pts, fill: d.fill, depth: pts.reduce((s,q)=>s+q.depth,0)/4, alpha, isGhost };
+  });
+}
+function render3d(now) {
+  const el = now - t0, grow = 1 - Math.pow(1 - Math.min(1, el/900), 3), pulse = 0.5 + 0.5 * Math.sin(el * 0.005);
+  if (autoOrbit && !dragging) tYaw = -0.42 + Math.sin(el * 0.00055) * 0.32;
+  yaw += (tYaw - yaw) * 0.08; pitch += (tPitch - pitch) * 0.08;
+  ctx.clearRect(0, 0, cw, ch);
+  for (const sp of SPARKLES) {
+    const sy = ((sp.y*ch - el*sp.spd)%ch + ch)%ch, sx = sp.x*cw + Math.sin(el*0.0012+sp.ph)*14;
+    ctx.beginPath(); ctx.arc(sx, sy, sp.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(${sp.col},${(0.25+0.55*(0.5+0.5*Math.sin(el*0.0035+sp.ph))).toFixed(2)})`; ctx.fill();
+  }
+  const cnt = c3dData.length;
+  if (cnt) {
+    const spc = Math.min(1.45, 7.6 / Math.max(cnt, 2.5)), span = (cnt-1)*spc, hw = spc*0.28, hd = 0.26, fX = span*0.5+spc*0.68, fZ = 1.25;
+    poly([proj(-fX,-0.32,-fZ),proj(fX,-0.32,-fZ),proj(fX,-0.32,fZ),proj(-fX,-0.32,fZ)], 'rgba(139,92,246,0.20)', null);
+    poly([proj(-fX,0,fZ),proj(fX,0,fZ),proj(fX,-0.18,fZ),proj(-fX,-0.18,fZ)], '#2E2347', '#8B5CF6', 0.8);
+    poly([proj(fX,0,fZ),proj(fX,0,-fZ),proj(fX,-0.18,-fZ),proj(fX,-0.18,fZ)], '#1F1733', '#6366F1', 0.8);
+    poly([proj(-fX,0,-fZ),proj(-fX,0,fZ),proj(-fX,-0.18,fZ),proj(-fX,-0.18,-fZ)], '#3D2D5C', '#A78BFA', 0.8);
+    poly([proj(-fX,0,-fZ),proj(fX,0,-fZ),proj(fX,0,fZ),proj(-fX,0,fZ)], 'rgba(19,15,32,0.94)', 'rgba(251,191,36,0.62)', 1.2);
+    const faces = [], anchors = [], rings = []; hitBoxes = [];
+    for (let i=0;i<cnt;i++) {
+      const d = c3dData[i], cx = -span*0.5 + i*spc, tH = Math.max(0.06, (d.percent/100)*3.1*grow), sH = (d.sample/100)*3.1*grow, ih = i===hIdx, pal = C3D_PAL[d.status]||C3D_PAL.OK;
+      if (d.status==='Missing') rings.push({cx,cz:0.36,r:Math.max(hw,hd)*(1.1+pulse*0.55),a:0.85-pulse*0.45});
+      boxFaces(cx,-0.40,hw*0.96,hd*0.96,tH,{top:'rgba(255,232,154,0.34)',left:'rgba(245,197,66,0.18)',right:'rgba(212,155,39,0.22)'},1,true).forEach(f=>faces.push(f));
+      if (sH>0.02) boxFaces(cx,0.36,hw,hd,sH,pal,ih?1:0.95,false).forEach(f=>faces.push(f));
+      const tT=proj(cx,tH,-0.40), tS=proj(cx,Math.max(sH,0.12),0.36), bt=proj(cx,0,0.05);
+      hitBoxes.push({idx:i,minX:Math.min(tT.sx,tS.sx,bt.sx)-24,maxX:Math.max(tT.sx,tS.sx,bt.sx)+24,minY:Math.min(tT.sy,tS.sy)-22,maxY:bt.sy+28,anchor:tS,d});
+      anchors.push({d,ih,topS:proj(cx,Math.max(sH,0.08)+0.24,0.36),baseF:proj(cx,-0.05,fZ+0.14)});
     }
-  })();
+    for (const rg of rings) {
+      ctx.save(); ctx.beginPath();
+      for (let k=0;k<=32;k++) { const a=(k/32)*Math.PI*2, pt=proj(rg.cx+Math.cos(a)*rg.r,0.02,rg.cz+Math.sin(a)*rg.r); k?ctx.lineTo(pt.sx,pt.sy):ctx.moveTo(pt.sx,pt.sy); }
+      ctx.strokeStyle=`rgba(244,63,94,${rg.a.toFixed(2)})`; ctx.lineWidth=2.4; ctx.setLineDash([5,4]); ctx.stroke(); ctx.restore();
+    }
+    faces.sort((a,b)=>b.depth-a.depth);
+    for (const f of faces) poly(f.pts, f.fill, f.isGhost?'rgba(245,197,66,0.5)':'rgba(255,255,255,0.22)', 0.8);
+    ctx.textAlign='center';
+    for (const la of anchors) {
+      ctx.font=la.ih?'700 12px Outfit,sans-serif':'600 11px Outfit,sans-serif';
+      ctx.fillStyle=la.d.status==='Missing'?'#FDA4AF':(la.d.status==='Underrepresented'?'#FDE68A':'#6EE7B7');
+      ctx.fillText(la.d.status==='Missing'?'0% ⚠':`${la.d.sample.toFixed(0)}%`, la.topS.sx, la.topS.sy);
+      ctx.font=la.ih?'700 11.5px DM Sans,sans-serif':'600 10.5px DM Sans,sans-serif';
+      ctx.fillStyle=la.ih?'#FFE89A':'#F8F3E6';
+      ctx.fillText(la.d.group, la.baseF.sx, la.baseF.sy+6);
+      ctx.font='500 9.5px DM Sans,sans-serif'; ctx.fillStyle='#C8B078';
+      ctx.fillText(la.d.column, la.baseF.sx, la.baseF.sy+18);
+    }
+    let found = -1;
+    if (!dragging && px>=0) for (const hr of hitBoxes) if (px>=hr.minX&&px<=hr.maxX&&py>=hr.minY&&py<=hr.maxY) { found=hr.idx; break; }
+    hIdx = found;
+    if (found>=0) {
+      const hr=hitBoxes[found], d=hr.d;
+      tt3d.innerHTML = `<div class="tt-title">${esc(d.label)}</div><div class="tt-row"><span>${esc(tr('legend_target'))}</span><b>${d.percent.toFixed(1)}%</b></div><div class="tt-row"><span>${esc(tr('legend_sample'))}</span><b>${d.sample.toFixed(1)}%</b></div><div class="tt-row"><span>${esc(tr('lbl_gap'))}</span><b>${d.gap>=0?'+':''}${d.gap.toFixed(1)} pp</b></div>`;
+      tt3d.style.left = Math.max(96, Math.min(cw-96, hr.anchor.sx)) + 'px';
+      tt3d.style.top = Math.max(100, hr.anchor.sy-14) + 'px';
+      tt3d.style.opacity = '1';
+    } else tt3d.style.opacity = '0';
+  }
+  requestAnimationFrame(render3d);
+}
+
+c3d.addEventListener('pointerdown', e => { c3d.setPointerCapture(e.pointerId); dragging=true; lx=e.clientX; ly=e.clientY; autoOrbit=false; $('btnOrbit').classList.remove('active'); });
+c3d.addEventListener('pointermove', e => {
+  const r = c3d.getBoundingClientRect(); px=e.clientX-r.left; py=e.clientY-r.top;
+  if (!dragging) return;
+  tYaw += (e.clientX-lx)*0.008; tPitch = Math.max(0.08, Math.min(1.18, tPitch+(e.clientY-ly)*0.007));
+  yaw=tYaw; pitch=tPitch; lx=e.clientX; ly=e.clientY;
+});
+c3d.addEventListener('pointerup', ()=>dragging=false);
+c3d.addEventListener('pointerleave', ()=>{ dragging=false; px=-999; py=-999; });
+[['btnIso',-0.46,0.44],['btnFront',0,0.14],['btnTop',-0.25,1.05]].forEach(([id,y,p])=>{
+  $(id).addEventListener('click',()=>{
+    autoOrbit=false; $('btnOrbit').classList.remove('active');
+    ['btnIso','btnFront','btnTop'].forEach(b=>$(b).classList.remove('active'));
+    $(id).classList.add('active'); tYaw=y; tPitch=p;
+  });
+});
+$('btnOrbit').addEventListener('click', ()=>{ autoOrbit=!autoOrbit; $('btnOrbit').classList.toggle('active', autoOrbit); });
+
+function renderAll() {
+  $('sbSub').textContent = tr('brand_sub');
+  $('secSource').textContent = tr('dataset_source');
+  $('srcDemoBtn').textContent = tr('demo_data');
+  $('srcUpBtn').textContent = tr('upload_csvs');
+  $('secClaim').textContent = tr('claim_section');
+  $('secNotes').textContent = tr('notes_section');
+  $('sbNote').innerHTML = `<strong>${esc(tr('sidebar_note_title'))}</strong> ${esc(tr('sidebar_note_body'))}`;
+  $('heroSub').textContent = tr('hero_subtitle');
+  $('dlTopBtn').textContent = '⬇ ' + tr('download_report');
+  $('view3dBtn').textContent = tr('view_3d');
+  $('viewBarsBtn').textContent = tr('view_bars');
+  $('chartTitle').textContent = tr('chart_title');
+  $('whoTitle').textContent = tr('who_missing');
+  $('tableTitle').textContent = tr('full_table_title');
+  $('hintTxt').textContent = tr('c3d_hint');
+  $('dlTxtBtn').textContent = tr('dl_txt');
+  $('dlMdBtn').textContent = tr('dl_md');
+  $('dlCsvBtn').textContent = tr('dl_csv');
+
+  const audit = computeAudit();
+  if (!audit) {
+    $('riskPill').innerHTML = '';
+    $('heroBanner').innerHTML = `<div class="hero hero-warning"><div class="hero-quote">${esc(tr('upload_empty_title'))}</div><p class="hero-verdict">${esc(tr('upload_empty_sub'))}</p></div>`;
+    $('kpiGrid').innerHTML = ''; $('spotList').innerHTML = ''; $('gapTable').innerHTML = ''; c3dData = [];
+    return;
+  }
+
+  const riskTxt = audit.tone === 'critical' ? tr('risk_critical') : (audit.tone === 'warning' ? tr('risk_warning') : tr('risk_ok'));
+  const riskCls = audit.tone === 'critical' ? 'pill-critical' : (audit.tone === 'warning' ? 'pill-warning' : 'pill-ok');
+  $('riskPill').innerHTML = `<span class="pill ${riskCls}">${esc(riskTxt)} • ${audit.gapCount} ${esc(tr('gaps_word'))}</span>`;
+
+  const claim = $('findingInput').value.trim();
+  let vMsg = tr('verdict_ok', { total: audit.gaps.length, pct: Math.round(state.ratio*100) });
+  if (audit.gapCount > 0 || audit.groupedNotes.length > 0) {
+    const pts = [];
+    if (audit.missingCount) pts.push(`<strong>${esc(tr('verdict_missing', {c:audit.missingCount}))}</strong>`);
+    if (audit.underCount) pts.push(`<strong>${esc(tr('verdict_under', {c:audit.underCount}))}</strong>`);
+    if (audit.noDataCount) pts.push(`<strong>${esc(tr('verdict_nodata', {c:audit.noDataCount}))}</strong>`);
+    if (audit.groupedNotes.length) pts.push(`<strong>${esc(tr('verdict_notes', {c:audit.flatNotes.length}))}</strong>`);
+    vMsg = `<strong>${esc(tr('verdict_hold'))}</strong> ${pts.join(', ')}. ${esc(tr('verdict_limit', {n:audit.n}))}`;
+  }
+  $('heroBanner').innerHTML = `<div class="hero hero-${audit.tone}"><div class="hero-top"><span class="hero-kicker">${esc(tr('hero_kicker'))}</span><span class="pill pill-neutral">${esc(tr(state.source==='demo'?'tag_demo':'tag_upload'))}</span></div><div class="hero-quote">${claim?'“'+esc(claim)+'”':esc(tr('no_claim'))}</div><p class="hero-verdict">${vMsg}</p></div>`;
+
+  const scCol = audit.score >= 85 ? '#34D399' : (audit.score >= 50 ? '#FBBF24' : '#FB7185');
+  $('kpiGrid').innerHTML = `
+    <div class="kpi"><div class="kpi-lbl">${esc(tr('kpi_coverage'))}</div><div class="kpi-val">${audit.score}%</div><div class="prog-track"><div class="prog-fill" style="width:${audit.score}%;background:${scCol};"></div></div><div class="kpi-sub">${esc(tr('kpi_coverage_sub',{ok:audit.okCount,total:audit.gaps.length}))}</div></div>
+    <div class="kpi"><div class="kpi-lbl">${esc(tr('kpi_responses'))}</div><div class="kpi-val">${audit.n}</div><div class="kpi-sub">${esc(tr('kpi_responses_sub',{dims:audit.dims.length}))}</div></div>
+    <div class="kpi"><div class="kpi-lbl">${esc(tr('kpi_gaps'))}</div><div class="kpi-val" style="color:${audit.missingCount?'#FDA4AF':(audit.gapCount?'#FDE68A':'#6EE7B7')}">${audit.gapCount}</div><div class="kpi-sub">${audit.gapCount?`${audit.missingCount} missing · ${audit.underCount} low`:esc(tr('kpi_gaps_none'))}</div></div>
+    <div class="kpi"><div class="kpi-lbl">${esc(tr('kpi_notes'))}</div><div class="kpi-val" style="color:${audit.flatNotes.length?'#FDE68A':'#6EE7B7'}">${audit.flatNotes.length}</div><div class="kpi-sub">${esc(tr('kpi_notes_sub',{lines:audit.groupedNotes.length}))}</div></div>`;
+
+  const tabBtns = document.querySelectorAll('#tabBar .tab-btn');
+  tabBtns[0].textContent = tr('tab_overview');
+  tabBtns[1].textContent = tr('tab_notes', {c: audit.groupedNotes.length});
+  tabBtns[2].textContent = tr('tab_action', {c: audit.gapCount});
+  tabBtns[3].textContent = tr('tab_export');
+
+  const dimOpts = ['__all__', ...audit.dims];
+  if (!dimOpts.includes(state.dim)) state.dim = '__all__';
+  $('dimPills').innerHTML = dimOpts.map(d => `<button class="dim-pill ${state.dim===d?'active':''}" data-dim="${esc(d)}" type="button">${d==='__all__'?esc(tr('all_dims')):esc(d)}</button>`).join('');
+  document.querySelectorAll('.dim-pill').forEach(b => b.addEventListener('click', () => { state.dim = b.dataset.dim; renderAll(); }));
+
+  const viewGaps = state.dim === '__all__' ? audit.gaps : audit.gaps.filter(g => g.column === state.dim);
+  c3dData = viewGaps.filter(g => g.sample !== null);
+
+  $('barsView').innerHTML = viewGaps.filter(g=>g.sample!==null).map(g => {
+    const col = g.status==='Missing'?'#FB7185':(g.status==='Underrepresented'?'#FBBF24':'#34D399');
+    return `<div class="bar-group"><div class="bar-group-lbl"><span>${esc(g.label)}</span><span>${pillHtml(g.status)}</span></div>
+      <div class="bar-row"><span class="bar-lbl">${esc(tr('lbl_target'))}</span><div class="bar-track"><div style="width:${Math.min(100,g.percent)}%;background:#94A3B8;height:100%;"></div></div><span class="bar-val">${g.percent.toFixed(0)}%</span></div>
+      <div class="bar-row"><span class="bar-lbl">${esc(tr('lbl_sample'))}</span><div class="bar-track"><div style="width:${Math.min(100,g.sample)}%;background:${col};height:100%;"></div></div><span class="bar-val">${g.sample.toFixed(1)}%</span></div></div>`;
+  }).join('');
+
+  const badView = viewGaps.filter(g => g.status !== 'OK');
+  $('spotList').innerHTML = badView.length ? badView.map(r => {
+    const cls = r.status==='Missing'?'spot-critical':'spot-warning';
+    const col = r.status==='Missing'?'#FB7185':'#FBBF24';
+    const body = r.sample===null ? `<div class="spot-foot">${esc(tr('col_missing_note'))}</div>` : `
+      <div class="bar-row"><span class="bar-lbl">${esc(tr('lbl_target'))}</span><div class="bar-track"><div style="width:${Math.min(100,r.percent)}%;background:#94A3B8;height:100%;"></div></div><span class="bar-val">${r.percent.toFixed(0)}%</span></div>
+      <div class="bar-row"><span class="bar-lbl">${esc(tr('lbl_sample'))}</span><div class="bar-track"><div style="width:${Math.min(100,r.sample)}%;background:${col};height:100%;"></div></div><span class="bar-val">${r.sample.toFixed(1)}%</span></div>
+      <div class="spot-foot">${esc(tr('lbl_gap'))}: <strong>${r.gap>=0?'+':''}${r.gap.toFixed(1)} pp</strong> · ${esc(tr('lbl_of_responses',{c:r.count,n:audit.n}))}</div>`;
+    return `<div class="spot ${cls}"><div class="spot-head"><span class="spot-name">${esc(r.label)}</span>${pillHtml(r.status)}</div>${body}</div>`;
+  }).join('') : `<div class="empty-ok"><strong>${esc(tr('no_gaps_title'))}</strong><br>${esc(tr('no_gaps_body'))}</div>`;
+
+  $('gapTable').innerHTML = `<table><thead><tr><th>${esc(tr('col_dim'))}</th><th>${esc(tr('col_group'))}</th><th>${esc(tr('col_target'))}</th><th>${esc(tr('col_sample'))}</th><th>${esc(tr('col_gap'))}</th><th>${esc(tr('col_count'))}</th><th>${esc(tr('col_status'))}</th></tr></thead><tbody>` +
+    viewGaps.map(r => `<tr><td>${esc(r.column)}</td><td>${esc(r.group)}</td><td>${r.percent.toFixed(1)}%</td><td>${r.sample===null?'—':r.sample.toFixed(1)+'%'}</td><td>${r.gap===null?'—':(r.gap>=0?'+':'')+r.gap.toFixed(1)}</td><td>${r.count}</td><td>${pillHtml(r.status)}</td></tr>`).join('') + `</tbody></table>`;
+
+  $('tab-notes').innerHTML = audit.groupedNotes.length ? audit.groupedNotes.map(it => {
+    let q = esc(it.line);
+    it.matches.forEach(m => { q = q.replace(new RegExp('(' + m.key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','ig'), '<span class="hl">$1</span>'); });
+    const chips = it.matches.map(m => `<span class="chip">${esc(m.label)}: <span style="font-weight:400;color:#D7C59A">${esc(m.msg)}</span></span>`).join('');
+    return `<div class="note-card ${it.sev==='critical'?'note-critical':''}"><div class="note-quote">“${q}”</div><div class="chips">${chips}</div></div>`;
+  }).join('') : `<div class="empty-ok"><strong>${esc(tr('notes_clean_title'))}</strong><br>${esc(tr('notes_clean_body'))}</div>`;
+
+  const badAll = audit.gaps.filter(g => g.status !== 'OK');
+  $('tab-action').innerHTML = badAll.length ? badAll.map(r => {
+    const [ch, act] = outreachFor(r.column, r.group, r.status);
+    const need = r.status==='No data'?null:neededCount(r.count, audit.n, r.percent);
+    return `<div class="act-card"><div>${pillHtml(r.status)}<div style="font-family:Outfit,sans-serif;font-size:16px;font-weight:600;margin:6px 0 3px;">${esc(r.label)}</div><div style="font-size:12px;font-weight:700;color:#FEF08A;margin-bottom:4px;">${esc(tr('rec_channel'))} ${esc(ch)}</div><p style="font-size:13px;color:#E2E8F0;line-height:1.5;">${esc(act)}</p></div><div class="act-stat"><div class="act-num">${need===null?'—':'+'+need}</div><div style="font-size:11px;color:#D7C59A;">${r.status==='No data'?esc(tr('add_col_lbl')):tr('targeted_lbl',{pct:r.percent})}</div></div></div>`;
+  }).join('') : `<div class="empty-ok"><strong>${esc(tr('action_clean_title'))}</strong><br>${esc(tr('action_clean_body'))}</div>`;
+
+  const txt = buildReportTxt(audit);
+  $('reportPreview').textContent = txt;
+  $('dlTopBtn').onclick = $('dlTxtBtn').onclick = () => downloadFile('blindspot_report.txt', txt, 'text/plain');
+  $('dlMdBtn').onclick = () => downloadFile('blindspot_report.md', '# BlindSpot Audit\n\n' + txt, 'text/markdown');
+  $('dlCsvBtn').onclick = () => {
+    const csv = ['column,group,target,sample,gap,count,status', ...audit.gaps.map(g=>`${g.column},${g.group},${g.percent},${g.sample??''},${g.gap??''},${g.count},${g.status}`)].join('\n');
+    downloadFile('blindspot_gaps.csv', csv, 'text/csv');
+  };
+}
+
+function loadScenario(key) {
+  state.scenario = key;
+  const sc = SCENARIOS[key];
+  $('findingInput').value = key === 'original' ? tr('demo_finding') : sc.finding;
+  $('notesInput').value = sc.notes;
+  renderAll();
+}
+
+Object.entries(I18N.languages).forEach(([k,v]) => $('langSel').add(new Option(v, k)));
+Object.entries(SCENARIOS).forEach(([k,v]) => $('scenarioSel').add(new Option(v.label, k)));
+$('scenarioSel').value = state.scenario;
+
+$('langSel').addEventListener('change', e => { state.lang = e.target.value; if (state.source==='demo' && state.scenario==='original') $('findingInput').value = tr('demo_finding'); renderAll(); });
+$('scenarioSel').addEventListener('change', e => loadScenario(e.target.value));
+$('srcDemoBtn').addEventListener('click', () => { state.source='demo'; $('srcDemoBtn').classList.add('active'); $('srcUpBtn').classList.remove('active'); $('demoBox').style.display='block'; $('uploadBox').style.display='none'; loadScenario(state.scenario); });
+$('srcUpBtn').addEventListener('click', () => { state.source='upload'; $('srcUpBtn').classList.add('active'); $('srcDemoBtn').classList.remove('active'); $('demoBox').style.display='none'; $('uploadBox').style.display='block'; renderAll(); });
+$('cutoffSlider').addEventListener('input', e => { state.ratio = Number(e.target.value)/100; $('cutoffVal').textContent = e.target.value; renderAll(); });
+$('findingInput').addEventListener('input', renderAll);
+$('notesInput').addEventListener('input', renderAll);
+$('autoBench').addEventListener('change', renderAll);
+
+$('fileResp').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { state.uploadedResp = parseCSV(rd.result); $('stResp').textContent = `✓ ${f.name}: ${state.uploadedResp.rows.length} rows`; renderAll(); };
+  rd.readAsText(f);
+});
+$('filePop').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { state.uploadedPop = normalizePop(parseCSV(rd.result)); $('stPop').textContent = state.uploadedPop ? `✓ ${f.name}: ${state.uploadedPop.length} rows` : '⚠ Needs column, group, percent'; renderAll(); };
+  rd.readAsText(f);
+});
+
+document.querySelectorAll('#tabBar .tab-btn').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#tabBar .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active'); $('tab-' + btn.dataset.tab).classList.add('active');
+}));
+$('view3dBtn').addEventListener('click', () => { state.view='3d'; $('view3dBtn').classList.add('active'); $('viewBarsBtn').classList.remove('active'); $('stage3d').style.display='block'; $('barsView').style.display='none'; resize3d(); });
+$('viewBarsBtn').addEventListener('click', () => { state.view='bars'; $('viewBarsBtn').classList.add('active'); $('view3dBtn').classList.remove('active'); $('stage3d').style.display='none'; $('barsView').style.display='block'; });
+
+resize3d();
+window.addEventListener('resize', resize3d);
+loadScenario(state.scenario);
+requestAnimationFrame(render3d);
 </script>
-
 </body>
 </html>
