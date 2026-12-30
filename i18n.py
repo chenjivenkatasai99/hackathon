@@ -1,4 +1,4 @@
-"""UI translations for BlindSpot (English, Telugu, Hindi, Tamil, Kannada)."""
+"""UI translations for Hackathon (English, Telugu, Hindi, Tamil, Kannada)."""
 
 LANGUAGES = {
     "en": "English",
@@ -28,7 +28,7 @@ STRINGS = {
         "cutoff_label": "Underrepresented cutoff (% of target share)",
         "cutoff_help": "Groups below this fraction of their population share are flagged as Underrepresented. 0% is always Missing.",
         "sidebar_note_title": "How it works:",
-        "sidebar_note_body": "BlindSpot compares your sample share to a population benchmark and scans methodology notes for exclusion clues. Everything runs locally—no data leaves this device.",
+        "sidebar_note_body": "Hackathon compares your sample share to a population benchmark and scans methodology notes for exclusion clues. Everything runs locally—no data leaves this device.",
         "subtitle": "Who is missing from your data?",
         "hero_subtitle": "Representation audit & bias check — before you publish a claim",
         "download_report": "Download report",
@@ -158,7 +158,7 @@ STRINGS = {
         "cutoff_label": "తక్కువ ప్రాతినిధ్య పరిమితి (లక్ష్య శాతం %)",
         "cutoff_help": "తమ జనాభా శాతంలో ఈ పరిమితి కంటే తక్కువ ఉన్న గ్రూపులను 'తక్కువ ప్రాతినిధ్యం'గా చూపుతుంది. 0% ఎప్పుడూ 'లేరు'.",
         "sidebar_note_title": "ఇది ఎలా పనిచేస్తుంది:",
-        "sidebar_note_body": "BlindSpot మీ శాంపిల్ శాతాన్ని జనాభా బెంచ్‌మార్క్‌తో పోల్చి, నోట్స్‌లో మినహాయింపు ఆధారాలను స్కాన్ చేస్తుంది. అంతా మీ డివైస్‌లోనే లోకల్‌గా నడుస్తుంది.",
+        "sidebar_note_body": "Hackathon మీ శాంపిల్ శాతాన్ని జనాభా బెంచ్‌మార్క్‌తో పోల్చి, నోట్స్‌లో మినహాయింపు ఆధారాలను స్కాన్ చేస్తుంది. అంతా మీ డివైస్‌లోనే లోకల్‌గా నడుస్తుంది.",
         "subtitle": "మీ డేటాలో ఎవరు కనిపించడం లేదు?",
         "hero_subtitle": "నిర్ణయం ప్రకటించే ముందు ప్రాతినిధ్య ఆడిట్ & పక్షపాత తనిఖీ",
         "download_report": "రిపోర్ట్ డౌన్‌లోడ్",
@@ -288,7 +288,7 @@ STRINGS = {
         "cutoff_label": "कम प्रतिनिधित्व सीमा (लक्ष्य % का अंश)",
         "cutoff_help": "इस सीमा से कम समूहों को 'कम प्रतिनिधित्व' माना जाएगा। 0% हमेशा 'अनुपस्थित' है।",
         "sidebar_note_title": "यह कैसे काम करता है:",
-        "sidebar_note_body": "BlindSpot आपके सैंपल की तुलना जनसंख्या बेंचमार्क से करता है और नोट्स में बहिष्करण के संकेत खोजता है। सब कुछ स्थानीय रूप से चलता है।",
+        "sidebar_note_body": "Hackathon आपके सैंपल की तुलना जनसंख्या बेंचमार्क से करता है और नोट्स में बहिष्करण के संकेत खोजता है। सब कुछ स्थानीय रूप से चलता है।",
         "subtitle": "आपके डेटा से कौन गायब है?",
         "hero_subtitle": "दावा प्रकाशित करने से पहले प्रतिनिधित्व ऑडिट और पक्षपात जाँच",
         "download_report": "रिपोर्ट डाउनलोड",
@@ -418,7 +418,7 @@ STRINGS = {
         "cutoff_label": "குறைந்த பிரதிநிதித்துவ வரம்பு (இலக்கு %)",
         "cutoff_help": "இந்த வரம்பிற்கு கீழ் உள்ள குழுக்கள் குறைந்த பிரதிநிதித்துவம் எனக் குறிக்கப்படும்.",
         "sidebar_note_title": "இது எவ்வாறு செயல்படுகிறது:",
-        "sidebar_note_body": "BlindSpot உங்கள் மாதிரி பங்கை மக்கள்தொகை அளவுகோலுடன் ஒப்பிட்டு குறிப்புகளில் விலக்கல்களைக் கண்டறிகிறது. அனைத்தும் உள்ளூரிலேயே இயங்கும்.",
+        "sidebar_note_body": "Hackathon உங்கள் மாதிரி பங்கை மக்கள்தொகை அளவுகோலுடன் ஒப்பிட்டு குறிப்புகளில் விலக்கல்களைக் கண்டறிகிறது. அனைத்தும் உள்ளூரிலேயே இயங்கும்.",
         "subtitle": "உங்கள் தரவில் யார் விடுபட்டுள்ளனர்?",
         "hero_subtitle": "முடிவை அறிவிக்கும் முன் பிரதிநிதித்துவ தணிக்கை & சார்பு சோதனை",
         "download_report": "அறிக்கை பதிவிறக்கம்",
@@ -548,7 +548,7 @@ STRINGS = {
         "cutoff_label": "ಕಡಿಮೆ ಪ್ರಾತಿನಿಧ್ಯ ಮಿತಿ (ಗುರಿ %)",
         "cutoff_help": "ಈ ಮಿತಿಗಿಂತ ಕಡಿಮೆ ಇರುವ ಗುಂಪುಗಳನ್ನು ಕಡಿಮೆ ಪ್ರಾತಿನಿಧ್ಯ ಎಂದು ಗುರುತಿಸಲಾಗುತ್ತದೆ.",
         "sidebar_note_title": "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ:",
-        "sidebar_note_body": "BlindSpot ನಿಮ್ಮ ಸ್ಯಾಂಪಲ್ ಪಾಲನ್ನು ಜನಸಂಖ್ಯೆ ಬೆಂಚ್‌ಮಾರ್ಕ್‌ನೊಂದಿಗೆ ಹೋಲಿಸುತ್ತದೆ. ಎಲ್ಲವೂ ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಸ್ಥಳೀಯವಾಗಿ ನಡೆಯುತ್ತದೆ.",
+        "sidebar_note_body": "Hackathon ನಿಮ್ಮ ಸ್ಯಾಂಪಲ್ ಪಾಲನ್ನು ಜನಸಂಖ್ಯೆ ಬೆಂಚ್‌ಮಾರ್ಕ್‌ನೊಂದಿಗೆ ಹೋಲಿಸುತ್ತದೆ. ಎಲ್ಲವೂ ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಸ್ಥಳೀಯವಾಗಿ ನಡೆಯುತ್ತದೆ.",
         "subtitle": "ನಿಮ್ಮ ಡೇಟಾದಲ್ಲಿ ಯಾರು ಕಾಣುತ್ತಿಲ್ಲ?",
         "hero_subtitle": "ಹೇಳಿಕೆ ಪ್ರಕಟಿಸುವ ಮೊದಲು ಪ್ರಾತಿನಿಧ್ಯ ಆಡಿಟ್ ಮತ್ತು ಪಕ್ಷಪಾತ ಪರಿಶೀಲನೆ",
         "download_report": "ವರದಿ ಡೌನ್‌ಲೋಡ್",

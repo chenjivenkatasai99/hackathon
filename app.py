@@ -55,7 +55,7 @@ SCENARIOS = {
 # Page configuration
 # ---------------------------------------------------------------------------
 st.set_page_config(
-    page_title="BlindSpot — Representation Audit",
+    page_title="Hackathon — Representation Audit",
     page_icon="◎",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -1003,7 +1003,7 @@ with st.sidebar:
     st.markdown(
         f'<div class="bs-sidebar-brand">'
         f'<div class="bs-logo-box" style="width:32px;height:32px;border-radius:8px;">{LOGO_SVG}</div>'
-        f'<div><div class="bs-sidebar-brand-title">BlindSpot</div>'
+        f'<div><div class="bs-sidebar-brand-title">Hackathon</div>'
         f'<div class="bs-sidebar-brand-sub">{esc(tr(lang, "brand_sub"))}</div></div></div>',
         unsafe_allow_html=True,
     )
@@ -1164,7 +1164,7 @@ if data is None or pop is None:
     st.markdown(
         f'<div class="bs-header"><div class="bs-header-left">'
         f'<div class="bs-logo-box">{LOGO_SVG}</div>'
-        f'<div><div class="bs-title">BlindSpot</div>'
+        f'<div><div class="bs-title">Hackathon</div>'
         f'<div class="bs-subtitle">{esc(tr(lang, "subtitle"))}</div></div>'
         f'</div></div>',
         unsafe_allow_html=True,
@@ -1233,7 +1233,7 @@ with h_left:
         f'<div class="bs-header" style="margin-bottom:4px;">'
         f'<div class="bs-header-left">'
         f'<div class="bs-logo-box">{LOGO_SVG}</div>'
-        f'<div><div class="bs-title">BlindSpot</div>'
+        f'<div><div class="bs-title">Hackathon</div>'
         f'<div class="bs-subtitle">{esc(tr(lang, "hero_subtitle"))}</div></div>'
         f'</div>'
         f'{risk_pill}'
