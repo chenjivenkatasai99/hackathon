@@ -313,6 +313,14 @@ th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color
       <input type="file" id="filePop" accept=".csv" />
       <div class="up-status" id="stPop"></div>
       <label class="chk-row"><input type="checkbox" id="autoBench" checked /> Auto-create equal benchmark if no Population CSV</label>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(251,191,36,0.18);">
+        <div class="lbl" id="lblTemplates">Download sample CSVs to test:</div>
+        <div style="display:grid;gap:6px;margin-top:6px;">
+          <button class="btn-sec" id="dlSampleRespBtn" type="button" style="width:100%;text-align:left;font-size:11.5px;padding:7px 10px;">⬇ digital_health_responses.csv</button>
+          <button class="btn-sec" id="dlSamplePopBtn" type="button" style="width:100%;text-align:left;font-size:11.5px;padding:7px 10px;">⬇ digital_health_population.csv</button>
+          <button class="btn-sec" id="dlSampleNotesBtn" type="button" style="width:100%;text-align:left;font-size:11.5px;padding:7px 10px;">⬇ digital_health_notes.txt</button>
+        </div>
+      </div>
     </div>
 
     <div class="sb-sec" id="secClaim">Claim to Audit</div>
@@ -514,6 +522,15 @@ function computeAudit() {
   } else {
     resp = state.uploadedResp;
     pop = state.uploadedPop;
+    // Auto-correct if user swapped Responses and Population CSVs
+    if (resp && state.uploadedPopRaw) {
+      const popLooksValid = pop && pop.length > 0;
+      const respAsPop = normalizePop(resp);
+      if (!popLooksValid && respAsPop && respAsPop.length > 0) {
+        resp = state.uploadedPopRaw;
+        pop = respAsPop;
+      }
+    }
     if (resp && !pop && $('autoBench').checked) pop = buildEqualPop(resp);
   }
   if (!resp || !resp.rows.length || !pop || !pop.length) return null;
@@ -750,7 +767,21 @@ function renderAll() {
   const audit = computeAudit();
   if (!audit) {
     $('riskPill').innerHTML = '';
-    $('heroBanner').innerHTML = `<div class="hero hero-warning"><div class="hero-quote">${esc(tr('upload_empty_title'))}</div><p class="hero-verdict">${esc(tr('upload_empty_sub'))}</p></div>`;
+    $('heroBanner').innerHTML = `
+      <div class="hero hero-warning">
+        <div class="hero-quote">${esc(tr('upload_empty_title'))}</div>
+        <p class="hero-verdict" style="margin-bottom:12px;">${esc(tr('upload_empty_sub'))}</p>
+        <div style="font-size:13px;color:#E2E8F0;line-height:1.7;margin-bottom:14px;">
+          • ${esc(tr('upload_resp_desc'))}<br>
+          • ${esc(tr('upload_pop_desc'))}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sec" id="heroDlResp" type="button">⬇ Sample responses.csv</button>
+          <button class="btn-sec" id="heroDlPop" type="button">⬇ Sample population.csv</button>
+        </div>
+      </div>`;
+    $('heroDlResp').onclick = () => downloadFile('digital_health_responses.csv', SCENARIOS.digital_health.responses_csv, 'text/csv');
+    $('heroDlPop').onclick = () => downloadFile('digital_health_population.csv', SCENARIOS.digital_health.population_csv, 'text/csv');
     $('kpiGrid').innerHTML = ''; $('spotList').innerHTML = ''; $('gapTable').innerHTML = ''; c3dData = [];
     return;
   }
@@ -852,7 +883,10 @@ $('scenarioSel').value = state.scenario;
 $('langSel').addEventListener('change', e => { state.lang = e.target.value; if (state.source==='demo' && state.scenario==='original') $('findingInput').value = tr('demo_finding'); renderAll(); });
 $('scenarioSel').addEventListener('change', e => loadScenario(e.target.value));
 $('srcDemoBtn').addEventListener('click', () => { state.source='demo'; $('srcDemoBtn').classList.add('active'); $('srcUpBtn').classList.remove('active'); $('demoBox').style.display='block'; $('uploadBox').style.display='none'; loadScenario(state.scenario); });
-$('srcUpBtn').addEventListener('click', () => { state.source='upload'; $('srcUpBtn').classList.add('active'); $('srcDemoBtn').classList.remove('active'); $('demoBox').style.display='none'; $('uploadBox').style.display='block'; renderAll(); });
+$('srcUpBtn').addEventListener('click', () => { state.source='upload'; $('srcUpBtn').classList.add('active'); $('srcDemoBtn').classList.remove('active'); $('demoBox').style.display='none'; $('uploadBox').style.display='block'; if (!state.uploadedResp) { $('findingInput').value = ''; $('notesInput').value = ''; } renderAll(); });
+$('dlSampleRespBtn').addEventListener('click', () => downloadFile('digital_health_responses.csv', SCENARIOS.digital_health.responses_csv, 'text/csv'));
+$('dlSamplePopBtn').addEventListener('click', () => downloadFile('digital_health_population.csv', SCENARIOS.digital_health.population_csv, 'text/csv'));
+$('dlSampleNotesBtn').addEventListener('click', () => downloadFile('digital_health_notes.txt', SCENARIOS.digital_health.notes, 'text/plain'));
 $('cutoffSlider').addEventListener('input', e => { state.ratio = Number(e.target.value)/100; $('cutoffVal').textContent = e.target.value; renderAll(); });
 $('findingInput').addEventListener('input', renderAll);
 $('notesInput').addEventListener('input', renderAll);
@@ -867,7 +901,13 @@ $('fileResp').addEventListener('change', e => {
 $('filePop').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
   const rd = new FileReader();
-  rd.onload = () => { state.uploadedPop = normalizePop(parseCSV(rd.result)); $('stPop').textContent = state.uploadedPop ? `✓ ${f.name}: ${state.uploadedPop.length} rows` : '⚠ Needs column, group, percent'; renderAll(); };
+  rd.onload = () => {
+    const parsed = parseCSV(rd.result);
+    state.uploadedPopRaw = parsed;
+    state.uploadedPop = normalizePop(parsed);
+    $('stPop').textContent = state.uploadedPop ? `✓ ${f.name}: ${state.uploadedPop.length} rows` : `✓ ${f.name} loaded`;
+    renderAll();
+  };
   rd.readAsText(f);
 });
 
